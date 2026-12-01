@@ -27,16 +27,16 @@ export async function POST(request: NextRequest) {
     if (!emailPattern.test(email) || email.length > 254 || /[\r\n]/.test(email)) return reply('Please enter a valid email address.', 400);
     if (message.length < 2 || message.length > 5000) return reply('Please enter a message (2–5,000 characters).', 400);
 
-    const user = process.env.TITAN_SMTP_USER;
-    const pass = process.env.TITAN_SMTP_PASSWORD;
-    const host = process.env.TITAN_SMTP_HOST;
+    const user = process.env.CONTACT_SMTP_USER || process.env.TITAN_SMTP_USER;
+    const pass = process.env.CONTACT_SMTP_PASSWORD || process.env.TITAN_SMTP_PASSWORD;
+    const host = process.env.CONTACT_SMTP_HOST || process.env.TITAN_SMTP_HOST;
     if (!user || !pass || !host) {
       console.error('PlanetHike contact mail not configured');
       return reply('Message delivery is temporarily unavailable. Please try again later.', 503);
     }
 
     const sender = nodemailer.createTransport({
-      host, port: 465, secure: true,
+      host, port: Number(process.env.CONTACT_SMTP_PORT || 465), secure: Number(process.env.CONTACT_SMTP_PORT || 465) === 465,
       auth: { user, pass },
       connectionTimeout: 8000,
       greetingTimeout: 8000,
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     try {
       await sender.sendMail({
         from: { name: 'PlanetHike Contact', address: user },
-        to: user,
+        to: process.env.CONTACT_TO_EMAIL || user,
         replyTo: { name, address: email },
         subject: 'PlanetHike contact form enquiry',
         text: `From: ${name}\nEmail: ${email}\n\n${message}`,
