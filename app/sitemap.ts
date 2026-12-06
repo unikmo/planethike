@@ -18,6 +18,7 @@ const core = [
   '/guides',
   '/about',
   '/faq',
+  '/join-the-team',
   '/contact',
   '/privacy',
   '/terms',

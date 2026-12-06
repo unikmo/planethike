@@ -37,6 +37,7 @@ export default function AnalyticsConsent() {
         </>
       )}
 
+      {decided && <button type="button" style={{position:'fixed',bottom:8,left:8,zIndex:50,fontSize:12}} onClick={()=>{window.localStorage.removeItem('planethike_analytics_consent');window.location.reload();}}>Analytics preferences</button>}
       {!decided && (
         <aside className={styles.banner} aria-label="Analytics choice">
           <p>
