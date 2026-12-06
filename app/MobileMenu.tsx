@@ -12,6 +12,7 @@ export default function MobileMenu() {
         <a href="/the-cause">The Cause</a>
         <a href="/become-a-partner">Become a partner</a>
         <a href="/contact">Contact</a>
+          <a href="/join-the-team">Join the Team</a>
         <a href="/privacy">Privacy</a>
       </div>
     </details>

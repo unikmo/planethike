@@ -25,5 +25,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Volunteer privacy tests
+        run: node --experimental-strip-types --test tests/volunteer-privacy.test.mjs
       - name: Build
         run: npm run build

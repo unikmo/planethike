@@ -20,6 +20,7 @@ export default function LegalPage({ eyebrow, title, intro, sections }: Props) {
           <a href="/shop">Chaos Fan</a>
           <a href="/city-leads">City Leads</a>
           <a href="/contact">Contact</a>
+          <a href="/join-the-team">Join the Team</a>
         </nav>
         <a className="seoHeaderCta" href="/join">Join free</a>
         <MobileMenu />
@@ -44,6 +45,7 @@ export default function LegalPage({ eyebrow, title, intro, sections }: Props) {
         <a className="phInfoFooterBrand" href="/">PLANETHIKE</a>
         <nav aria-label="Footer navigation">
           <a href="/contact">Contact</a>
+          <a href="/join-the-team">Join the Team</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/imprint">Imprint</a>

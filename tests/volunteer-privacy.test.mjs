@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import test from 'node:test';import {readFileSync} from 'node:fs';const form=readFileSync('app/VolunteerForm.tsx','utf8'),api=readFileSync('app/api/contact/route.ts','utf8'),notice=readFileSync('app/privacy/page.tsx','utf8');
+test('volunteer uses existing contact endpoint and no marketing or analytics',()=>{assert.match(form,/fetch\('\/api\/contact'/);assert.doesNotMatch(form,/trackEvent|marketing_consent|SUPABASE/);assert.match(form,/href="\/privacy"/);assert.match(form,/privacy_accepted/)});
+test('server requires privacy acknowledgement for volunteer only',()=>{assert.match(api,/volunteer && body\?\.privacy_accepted !== true/);assert.match(api,/PlanetHike volunteer application/);assert.match(api,/CONTACT_TO_EMAIL/)});
+test('notice describes email delivery and no marketing',()=>{assert.match(notice,/existing contact mailbox/);assert.match(notice,/do not subscribe you to marketing/)});

@@ -18,6 +18,8 @@ export async function POST(request: NextRequest) {
       } catch { return reply('Invalid request.', 403); }
     }
     const body = await request.json();
+    const volunteer = body?.purpose === 'volunteer';
+    if (volunteer && body?.privacy_accepted !== true) return reply('Please acknowledge the privacy notice.', 400);
     const name = typeof body?.name === 'string' ? body.name.trim() : '';
     const email = typeof body?.email === 'string' ? body.email.trim() : '';
     const message = typeof body?.message === 'string' ? body.message.trim() : '';
@@ -48,7 +50,7 @@ export async function POST(request: NextRequest) {
         from: { name: 'PlanetHike Contact', address: user },
         to: process.env.CONTACT_TO_EMAIL || user,
         replyTo: { name, address: email },
-        subject: 'PlanetHike contact form enquiry',
+        subject: volunteer ? 'PlanetHike volunteer application' : 'PlanetHike contact form enquiry',
         text: `From: ${name}\nEmail: ${email}\n\n${message}`,
       });
       return NextResponse.json({ ok: true });
