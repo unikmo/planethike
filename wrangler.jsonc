@@ -1,0 +1,30 @@
+{
+  "name": "planethike-public",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "planethike-public"
+    }
+  ],
+  "keep_vars": true,
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "planethike.org",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.planethike.org",
+      "custom_domain": true
+    }
+  ]
+}
