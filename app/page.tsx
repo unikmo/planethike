@@ -135,6 +135,7 @@ export default function Home() {
             <span><HeartHandshake size={18}/> Safe, accessible shared standard</span>
           </div>
           <a className="luxButton luxButtonDark" href="/city-leads/apply">Apply to lead your city <ArrowRight size={17}/></a>
+          <a className="luxTextLink" href="/join-the-team">Volunteer with us <ArrowRight size={16}/></a>
         </div>
         <div className="luxLeadMedia" role="img" aria-label="PlanetHike community members with colourful hand fans" />
       </section>

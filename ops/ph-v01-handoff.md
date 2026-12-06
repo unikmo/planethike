@@ -1,6 +1,2 @@
-# PH-V01 handoff
-Classification: SPECIALIST. Execution mode: sequential-pass, not separate agents.
-- Engineering: repository inspection, isolated form/API/migration, navigation and build checks.
-- Content: volunteer copy and privacy notice draft; legal basis requires owner/controller review.
-- Design: reuse existing LegalPage and CityLead form styles; browser visual verification pending.
-- Security/QA: public database access revoked; server-only key, allowlisted fields, no analytics or marketing in form; tests added. Objections: inactive Supabase, no live database or retention verification, honeypot alone not robust rate limiting, analytics withdrawal needs browser/cookie verification. Release blocked pending these checks. No production changes.
+# PH-V01 — simplified scope (owner approved)
+Sequential specialist passes, not independent agents. Engineering: existing contact SMTP endpoint reused, no new database or secrets. Content/design: volunteer form, existing local community asset and navigation. QA: added privacy acknowledgement server check; no marketing or analytics in form. Tests are static assertions plus CI build; live delivery and browser verification remain pending. Existing analytics consent unchanged. Drive flyers not used because individual visuals were not inspected. Production approval given by owner, subject to safe deployment configuration.

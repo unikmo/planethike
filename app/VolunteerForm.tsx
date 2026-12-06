@@ -8,9 +8,10 @@ export default function VolunteerForm(){
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault(); if(state==='sending')return;
   const f=new FormData(e.currentTarget);
+  if(!f.getAll('roles').length){setError('Please choose at least one contribution area.');setState('error');return;}
   setState('sending');setError('');
   try{
-   const res=await fetch('/api/volunteers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(f),roles:f.getAll('roles'),privacy_accepted:f.get('privacy_accepted')==='on'})});
+   const res=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({purpose:'volunteer',name:f.get('name'),email:f.get('email'),company:f.get('company'),privacy_accepted:f.get('privacy_accepted')==='on',message:['Country: '+f.get('country'),'City: '+f.get('city'),'Contribution areas: '+f.getAll('roles').join(', '),'Availability: '+f.get('availability'),'Work mode: '+f.get('mode'),'Skills / motivation: '+f.get('skills'),'Privacy notice acknowledged.'].join('\\n')})});
    const data=await res.json();if(!res.ok||data.ok!==true)throw new Error(data.error||'Unable to submit.');
    setState('success');
   }catch(err){setError(err instanceof Error?err.message:'Unable to submit.');setState('error');}
