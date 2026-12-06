@@ -1,0 +1,2 @@
+# Cookie banner wording
+Content and frontend sequential passes: replaced analytics-centric wording with cookie/privacy wording; accept/reject explicitly optional. QA sequential source review: consent storage, default-denied loading, handlers and privacy URL unchanged. No extra cookies or tracking introduced. Existing privacy page linked; live rendering and deployment pending provider verification.

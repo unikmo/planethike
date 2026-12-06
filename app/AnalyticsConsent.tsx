@@ -38,14 +38,14 @@ export default function AnalyticsConsent() {
       )}
 
       {!decided && (
-        <aside className={styles.banner} aria-label="Analytics choice">
+        <aside className={styles.banner} aria-label="Cookie and privacy preferences">
           <p>
-            PlanetHike uses optional analytics only after you agree. Registration works without analytics. Read the{' '}
-            <a href="/privacy">privacy notice</a>.
+            We use cookies and similar technologies to remember your preferences and, with your permission, understand how our website is used. You can reject optional cookies and continue using all website features. Read our{' '}
+            <a href="/privacy">Privacy & Cookie Policy</a>.
           </p>
           <div className={styles.actions}>
-            <button type="button" onClick={() => choose('granted')}>Allow analytics</button>
-            <button type="button" onClick={() => choose('denied')}>Continue without analytics</button>
+            <button type="button" onClick={() => choose('granted')}>Accept optional cookies</button>
+            <button type="button" onClick={() => choose('denied')}>Reject optional cookies</button>
           </div>
         </aside>
       )}
