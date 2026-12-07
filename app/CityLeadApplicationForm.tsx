@@ -35,7 +35,6 @@ export default function CityLeadApplicationForm() {
 
       setStatus('success');
       trackEvent('city_lead_submit', { country_code: String(payload.country_code || '') });
-      event.currentTarget.reset();
     } catch (error) {
       setStatus('error');
       setMessage(error instanceof Error ? error.message : 'Unable to submit application.');
