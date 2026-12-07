@@ -20,7 +20,7 @@ export default function Page() {
       {heading:'Give the day another purpose',body:'For each confirmed walk city, PlanetHike commits 20% of qualifying Chaos Fan sales revenue to a named local cleft organisation. The local organisation may also choose to host or co-host the walk. We report the recipient and final donation after the relevant sales period closes.'}
     ]}
     ctaLabel="Pre-register my team"
-    ctaHref="/#join"
+    ctaHref="/join"
     secondaryLabel="How The Chaos Walk works"
     secondaryHref="/the-chaos-walk"
   />;

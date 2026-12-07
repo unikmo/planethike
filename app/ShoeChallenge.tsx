@@ -63,7 +63,7 @@ export default function ShoeChallenge() {
             {copied ? <Check size={17} /> : <Copy size={17} />}
             {copied ? 'Challenge copied' : 'Copy your challenge'}
           </button>
-          <a href="#join">Bring your chaos to the walk <ArrowRight size={17} /></a>
+          <a href="/join">Bring your chaos to the walk <ArrowRight size={17} /></a>
         </div>
         <p className="luxChallengeFinePrint">Share your verdict and challenge a friend. Your choices stay on this page; nothing is uploaded.</p>
       </div>

@@ -29,7 +29,9 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.58.2
           npx playwright install --with-deps chromium
-      - name: Start local server
+      - name: Start local server (runtime-only analytics configuration)
+        env:
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: G-PLANETHIKEQA
         run: |
           npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/planethike-server.log 2>&1 &
           for i in $(seq 1 40); do
@@ -40,6 +42,10 @@ jobs:
           exit 1
       - name: Browser QA
         run: node scripts/marketing-smoke.mjs
+      - name: Pre-registration and consent regression
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:3000
+        run: node scripts/pre-registration-smoke.mjs
       - name: Sitewide desktop and mobile regression
         run: node scripts/sitewide-regression.mjs
       - name: Upload QA screenshots

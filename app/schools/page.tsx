@@ -20,7 +20,7 @@ export default function Page() {
       {heading:'Join a city or walk as a school crew',body:'A school can take part with a confirmed local Chaos Walk where appropriate or organise its own supervised group on Sunday, 17 October 2027.'}
     ]}
     ctaLabel="Pre-register a school group"
-    ctaHref="/#join"
+    ctaHref="/join"
     secondaryLabel="How The Chaos Walk works"
     secondaryHref="/the-chaos-walk"
   />;

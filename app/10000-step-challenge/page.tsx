@@ -25,7 +25,7 @@ export default function Page() {
       {q:'Can beginners join?',a:'Yes, but build up gradually if 10,000 steps is more than you normally walk. This is a social walk, not a race.'}
     ]}
     ctaLabel="Pre-register free"
-    ctaHref="/#join"
+    ctaHref="/join"
     secondaryLabel="Read The Chaos Walk"
     secondaryHref="/the-chaos-walk"
   />;

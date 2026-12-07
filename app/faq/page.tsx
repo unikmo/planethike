@@ -25,7 +25,7 @@ export default function FaqPage() {
       {q:'What cause does PlanetHike support?',a:'For each confirmed walk city, PlanetHike commits 20% of qualifying Chaos Fan sales revenue to a named local cleft organisation. Qualifying revenue is the Fan item price excluding VAT and delivery charges, less refunds. The local walk organisation selects the beneficiary, which may also choose to host or co-host the walk. We report the recipient and final donation after the sales period closes.'}
     ]}
     ctaLabel="Pre-register free"
-    ctaHref="/#join"
+    ctaHref="/join"
     secondaryLabel="Explore the Chaos Shop"
     secondaryHref="/shop"
   />;

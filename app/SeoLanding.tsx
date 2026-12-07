@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import MobileMenu from './MobileMenu';
 
@@ -14,6 +15,7 @@ type Props = {
   ctaHref?: string;
   secondaryLabel?: string;
   secondaryHref?: string;
+  children?: ReactNode;
 };
 
 function getVariant(title: string, eyebrow: string) {
@@ -25,7 +27,7 @@ function getVariant(title: string, eyebrow: string) {
   return 'event';
 }
 
-export default function SeoLanding({ eyebrow, title, intro, bullets = [], sections = [], faq = [], ctaLabel = 'Pre-register free', ctaHref = '/#join', secondaryLabel = 'Explore The Chaos Walk', secondaryHref = '/the-chaos-walk' }: Props) {
+export default function SeoLanding({ eyebrow, title, intro, bullets = [], sections = [], faq = [], ctaLabel = 'Pre-register free', ctaHref = '/join', secondaryLabel = 'Explore The Chaos Walk', secondaryHref = '/the-chaos-walk', children }: Props) {
   const variant = getVariant(title, eyebrow);
   const visualLabel = variant === 'business'
     ? 'ONE TEAM. 10,000 STEPS. ZERO BORING.'
@@ -42,7 +44,7 @@ export default function SeoLanding({ eyebrow, title, intro, bullets = [], sectio
       <header className="seoHeader">
         <a className="brand" href="/">PLANET<span>HIKE</span></a>
         <nav><a href="/the-chaos-walk">The Walk</a><a href="/10000-step-challenge">10,000 Steps</a><a href="/cities">Cities</a><a href="/shop">Chaos Shop</a><a href="/guides">Guides</a></nav>
-        <a className="seoHeaderCta" href="/#join">Pre-register free</a>
+        <a className="seoHeaderCta" href="/join">Pre-register free</a>
         <MobileMenu />
       </header>
 
@@ -60,6 +62,8 @@ export default function SeoLanding({ eyebrow, title, intro, bullets = [], sectio
 
       {bullets.length > 0 && <section className="seoProof">{bullets.map((item) => <div key={item}><CheckCircle2 size={20}/><span>{item}</span></div>)}</section>}
 
+      {children}
+
       {sections.length > 0 && (
         <section className="seoStory">
           {sections.map((section, i) => (
@@ -74,7 +78,7 @@ export default function SeoLanding({ eyebrow, title, intro, bullets = [], sectio
 
       {faq.length > 0 && <section className="seoFaq"><p className="seoEyebrow">FAQ</p><h2>What people want to know.</h2><div>{faq.map((item) => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></section>}
 
-      <section className="seoBottomCta"><p>SUNDAY, 17 OCTOBER 2027 · FREE PRE-REGISTRATION</p><h2>Make 10,000 steps unforgettable.</h2><a href="/#join">Pre-register for The Chaos Walk <ArrowRight size={18}/></a></section>
+      <section className="seoBottomCta"><p>SUNDAY, 17 OCTOBER 2027 · FREE PRE-REGISTRATION</p><h2>Make 10,000 steps unforgettable.</h2><a href="/join">Pre-register for The Chaos Walk <ArrowRight size={18}/></a></section>
     </main>
   );
 }

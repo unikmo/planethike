@@ -33,7 +33,7 @@ export default function GuidesPage() {
           <a href="/shop">Chaos Shop</a>
           <a href="/guides">Guides</a>
         </nav>
-        <a className="seoHeaderCta" href="/#join">Pre-register free</a>
+        <a className="seoHeaderCta" href="/join">Pre-register free</a>
         <MobileMenu />
       </header>
 
@@ -47,7 +47,7 @@ export default function GuidesPage() {
           <span>SUNDAY, 17 OCTOBER 2027</span>
           <strong>READ.<br/>PLAN.<br/>THEN MAKE IT CHAOS.</strong>
           <p>Use the guides, then pre-register free for The Chaos Walk.</p>
-          <a className="seoPrimary" href="/#join">Pre-register free <ArrowRight size={18}/></a>
+          <a className="seoPrimary" href="/join">Pre-register free <ArrowRight size={18}/></a>
         </aside>
       </section>
 
@@ -64,7 +64,7 @@ export default function GuidesPage() {
       <section className="seoBottomCta">
         <p>10,000 STEPS DO NOT HAVE TO FEEL ORDINARY.</p>
         <h2>Walk different on Sunday, 17 October 2027.</h2>
-        <a href="/#join">Pre-register for The Chaos Walk <ArrowRight size={18}/></a>
+        <a href="/join">Pre-register for The Chaos Walk <ArrowRight size={18}/></a>
       </section>
     </main>
   );

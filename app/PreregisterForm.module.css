@@ -2,13 +2,13 @@
   width: min(860px, 100%);
   display: grid;
   gap: 16px;
-  margin-top: -8px;
+  margin-top: 0;
   text-align: left;
 }
 
 .row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -28,7 +28,7 @@
 .form input,
 .form select {
   width: 100%;
-  min-height: 58px;
+  min-height: 48px;
   border: 1px solid rgba(17,17,17,.38);
   border-radius: 0;
   background: rgba(255,255,255,.52);
@@ -56,7 +56,7 @@
 }
 
 .availabilityText {
-  min-height: 58px;
+  min-height: 48px;
   margin: 8px 0 0;
   padding: 13px 16px;
   border: 1px solid rgba(17,17,17,.2);
@@ -223,4 +223,28 @@
   .form select { min-height: 54px; }
   .success { padding: 34px 20px; }
   .successActions { display: grid; }
+}
+
+.choiceGroup { scroll-margin-top: 8rem; }
+.form select { min-width: 0; }
+.form .checkboxLabel input { width: 20px; height: 20px; }
+@media (max-width: 560px) {
+  .form { gap: 13px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .form input, .form select { font-size: 16px; }
+}
+.cityControls { min-width: 0; display: grid; align-content: start; gap: 7px; }
+.citySearch input {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-color: #bcb6a9;
+  background: #fff;
+}
+.screenReaderStatus {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -26,7 +26,7 @@ export default function Page() {
       {q:'When is it?',a:'Sunday, 17 October 2027. Local city details will be emailed to pre-registered participants and published on the site when confirmed.'}
     ]}
     ctaLabel="Pre-register free"
-    ctaHref="/#join"
+    ctaHref="/join"
     secondaryLabel="Test your shoe chaos"
     secondaryHref="/#shoe-challenge"
   />;

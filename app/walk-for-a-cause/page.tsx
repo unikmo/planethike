@@ -20,7 +20,7 @@ export default function Page() {
       {heading:'Make impact shareable too',body:'After the relevant sales period closes, PlanetHike reports the final donation and the receiving organisation so participants can see what the day helped create.'}
     ]}
     ctaLabel="Pre-register free"
-    ctaHref="/#join"
+    ctaHref="/join"
     secondaryLabel="See the PlanetHike cause"
     secondaryHref="/the-cause"
   />;
