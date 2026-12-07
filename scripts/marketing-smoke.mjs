@@ -35,6 +35,10 @@ async function visit(viewport, name) {
     }));
     assert.ok(dimensions.html <= dimensions.viewport + 2, JSON.stringify(dimensions));
   });
+  await check(`${name}: hero intro does not inherit the City Lead card geometry`, async () => {
+    const lead = await page.locator('.luxHeroLead').boundingBox();
+    assert.ok(lead && lead.height < 210, JSON.stringify(lead));
+  });
   await check(`${name}: homepage no JavaScript exceptions`, async () => {
     assert.deepEqual(errors, []);
   });

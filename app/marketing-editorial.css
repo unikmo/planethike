@@ -7,7 +7,7 @@
   letter-spacing: -.035em;
   line-height: 1.15;
 }
-.luxHero .luxCampaignLine + .luxLead { margin-top: 13px; font-size: clamp(20px, 1.8vw, 27px); line-height: 1.25; }
+.luxHero .luxCampaignLine + .luxHeroLead { margin-top: 13px; font-size: clamp(20px, 1.8vw, 27px); line-height: 1.25; }
 .luxShoesDivorce {
   padding: clamp(76px, 9vw, 144px) clamp(24px, 6vw, 90px);
   background: #e7edff;
@@ -66,7 +66,7 @@
 }
 @media (max-width: 620px) {
   .luxHero .luxCampaignLine { margin-top: 17px; font-size: 19px; }
-  .luxHero .luxCampaignLine + .luxLead { font-size: 19px; margin-top: 9px; }
+  .luxHero .luxCampaignLine + .luxHeroLead { font-size: 19px; margin-top: 9px; }
   .luxChallenge { padding: 70px 18px; }
   .luxChallengeCard { padding: 20px; }
   .luxChallengeActions { flex-direction: column; }

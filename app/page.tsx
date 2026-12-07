@@ -38,7 +38,7 @@ export default function Home() {
           <p className="luxEyebrow">THE CHAOS WALK · EDITION 001</p>
           <h1>Two different shoes.<br/><span>Your own everything.</span></h1>
           <p className="luxCampaignLine">10,000 steps. Zero normal.</p>
-          <p className="luxLead">For one day, your city is invited to look wrong on purpose. Two different shoes. Your own clothes. Bring a friend. The walk is free.</p>
+          <p className="luxHeroLead">For one day, your city is invited to look wrong on purpose. Two different shoes. Your own clothes. Bring a friend. The walk is free.</p>
           <div className="luxHeroActions">
             <a className="luxButton luxButtonDark" href="/join">Join the chaos — free <ArrowRight size={17}/></a>
             <a className="luxButton luxButtonGhost" href="#shoe-challenge">How wrong are your shoes? <ArrowRight size={17}/></a>
