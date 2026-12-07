@@ -25,6 +25,9 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: '/visuals/community.webp', destination: '/visuals/community-mismatched.webp', permanent: true },
+      { source: '/visuals/mismatched-shoes.webp', destination: '/visuals/chaos-crosswalk.webp', permanent: true },
+      { source: '/visuals/chaos-fan-editorial.webp', destination: '/visuals/chaos-stairwell.webp', permanent: true },
       { source: '/pledge', destination: '/walk-for-a-cause', permanent: true },
       { source: '/impact-pledge', destination: '/walk-for-a-cause', permanent: true },
       { source: '/regreenitycoin', destination: '/about#history', permanent: true },

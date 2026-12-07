@@ -72,7 +72,7 @@
 .commerceHero h1 em { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
 .commerceHeroCopy > p:not(.commerceEyebrow) { max-width: 650px; margin: 30px 0; font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(24px, 2.1vw, 34px); line-height: 1.12; }
 .commerceHeroCopy small { max-width: 650px; margin-top: 22px; color: #69696c; font-size: 11px; line-height: 1.5; }
-.commerceHeroMedia { min-height: 620px; background: url('/visuals/chaos-fan-editorial.webp') center/cover no-repeat; }
+.commerceHeroMedia { min-height: 620px; background: #e8dfd4 url('/visuals/chaos-crosswalk.webp') center/contain no-repeat; }
 
 .commerceHeroActions { display: flex; flex-wrap: wrap; gap: 12px; }
 .commercePrimary,
@@ -172,7 +172,7 @@
 
 @media (max-width: 620px) {
   .commerceHeroCopy, .commerceProducts, .commerceBundles, .commerceDelivery, .commerceLogistics, .commerceSystem, .commerceCta { padding-left: 18px; padding-right: 18px; }
-  .commerceHeroMedia { min-height: 76vw; }
+  .commerceHeroMedia { min-height: 0; aspect-ratio: 4 / 5; }
   .commerceHero h1 { font-size: clamp(52px, 15vw, 78px); }
   .commerceHeroActions { display: grid; grid-template-columns: 1fr; }
   .commerceProductGrid { grid-template-columns: 1fr; }

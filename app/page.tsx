@@ -71,7 +71,7 @@ export default function Home() {
           <p>PlanetHike should be recognisable without making everyone look the same. The shared code is simple: two clearly different shoes. Everything else belongs to the person wearing them.</p>
           <a className="luxTextLink" href="/the-chaos-walk">See how The Chaos Walk works <ArrowRight size={16}/></a>
         </div>
-        <div className="luxSignatureImage" role="img" aria-label="Close-up of deliberately mismatched teal and orange shoes" />
+        <div className="luxSignatureImage" role="img" aria-label="Participant with pink and blue mismatched shoes holding the Chaos Fan" />
       </section>
 
       <section className="luxNoUniform">
@@ -101,7 +101,7 @@ export default function Home() {
       <ShoeChallenge />
 
       <section className="luxFanSection" id="chaos-fan">
-        <div className="luxFanMedia" role="img" aria-label="Participant holding the colourful PlanetHike hand fan" />
+        <div className="luxFanMedia" role="img" aria-label="Two participants in mismatched shoes, one holding the colourful Chaos Fan" />
         <div className="luxFanCopy">
           <p className="luxEyebrow luxEyebrowLight">THE CHAOS FAN · EDITION 001</p>
           <h2>The official accessory<br/>of unofficial chaos.</h2>
