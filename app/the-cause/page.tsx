@@ -22,7 +22,7 @@ export default function Page() {
       {heading:'Fun first. Impact visible.',body:'Nobody should need guilt to join The Chaos Walk. The event should earn attention on its own — and then turn some of that attention into transparent local support.'}
     ]}
     ctaLabel="Pre-register for The Chaos Walk"
-    ctaHref="/#join"
+    ctaHref="/join"
     secondaryLabel="Become a local partner"
     secondaryHref="/become-a-partner"
   />;

@@ -1,0 +1,16 @@
+.banner {
+  scroll-margin-top: 85px;
+  padding: clamp(36px, 7vw, 82px) 18px;
+  text-align: center;
+  background: #f1efe9;
+}
+.inner { width: min(100%, 700px); margin: 0 auto; }
+.inner h2 {
+  margin: 8px 0 12px;
+  font-size: clamp(2.1rem, 5.5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.inner p { margin: 0 0 12px; }
+.inner a { margin-top: 7px; }

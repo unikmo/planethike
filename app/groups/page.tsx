@@ -20,7 +20,7 @@ export default function Page() {
       {heading:'No city yet? Start one.',body:'If your city needs a local starter, one of you can apply to become a City Lead and build the crew around it.'}
     ]}
     ctaLabel="Pre-register my group"
-    ctaHref="/#join"
+    ctaHref="/join"
     secondaryLabel="Lead my city"
     secondaryHref="/city-leads/apply"
   />;

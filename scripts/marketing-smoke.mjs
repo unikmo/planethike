@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 
 const BASE = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:3000';
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
 await fs.mkdir('smoke-artifacts', { recursive: true });
 
 let passed = 0;
@@ -24,6 +24,8 @@ async function visit(viewport, name) {
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
   await page.goto(BASE, { waitUntil: 'networkidle' });
+  const reject = page.getByRole('button', { name: 'Reject optional cookies', exact: true });
+  if (await reject.isVisible()) await reject.click();
   await page.screenshot({ path: `smoke-artifacts/${name}.png`, fullPage: true });
   await check(`${name}: no horizontal overflow`, async () => {
     const dimensions = await page.evaluate(() => ({
@@ -32,6 +34,10 @@ async function visit(viewport, name) {
       viewport: window.innerWidth
     }));
     assert.ok(dimensions.html <= dimensions.viewport + 2, JSON.stringify(dimensions));
+  });
+  await check(`${name}: hero intro does not inherit the City Lead card geometry`, async () => {
+    const lead = await page.locator('.luxHeroLead').boundingBox();
+    assert.ok(lead && lead.height < 210, JSON.stringify(lead));
   });
   await check(`${name}: homepage no JavaScript exceptions`, async () => {
     assert.deepEqual(errors, []);
@@ -63,14 +69,17 @@ try {
     assert.match(clipboard, /Your shoes are no longer speaking/);
   });
   await check('registration keeps optional Fan checkbox separate and unchecked', async () => {
-    await page.locator('#join').scrollIntoViewIfNeeded();
+    assert.equal(await page.locator('input[name="first_name"]').count(), 0, 'signup is not on the homepage');
+    await page.getByRole('link', { name: /Join the chaos — free/i }).first().click();
+    await page.getByRole('heading', { name: /Pre-register for The Chaos Walk/i }).waitFor();
+    assert.equal(new URL(page.url()).pathname, '/join');
     const merch = page.locator('input[name="merchandise_interest"]');
     const marketing = page.locator('input[name="marketing_consent"]');
     const privacy = page.locator('input[name="privacy_accepted"]');
     assert.equal(await merch.isChecked(), false);
     assert.equal(await marketing.isChecked(), false);
     assert.equal(await privacy.isChecked(), false);
-    await page.getByText(/Notify me when Chaos Fan Edition 001 ordering opens/i).last().waitFor();
+    await page.getByText(/Email me when Chaos Fan orders open/i).waitFor();
   });
   await check('registration POST carries city and Fan opt-in, no live data writes', async () => {
     let recorded;
@@ -78,7 +87,7 @@ try {
       recorded = route.request().postDataJSON();
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, city_status: 'interest_only' }) });
     });
-    const join = page.locator('#join');
+    const join = page.locator('form').filter({ has: page.locator('input[name="first_name"]') });
     await join.locator('input[name="first_name"]').fill('QA Test');
     await join.locator('input[name="email"]').fill('qa-test@example.invalid');
     await join.locator('select[name="country_code"]').selectOption('DE');
@@ -86,13 +95,13 @@ try {
     await join.locator('input[name="merchandise_interest"]').check();
     await join.locator('input[name="privacy_accepted"]').check();
     await join.getByRole('button', { name: /Count me in — free/i }).click();
-    await join.getByText(/You’re pre-registered for/i).waitFor();
+    await page.getByText('YOU’RE IN.', { exact: true }).waitFor();
     assert.equal(recorded.country_code, 'DE');
     assert.equal(recorded.city, 'Berlin');
     assert.equal(recorded.merchandise_interest, 'on');
     assert.equal(recorded.marketing_consent, undefined);
     assert.equal(recorded.privacy_accepted, 'on');
-    await join.getByText(/first to hear when Chaos Fan Edition 001/i).waitFor();
+    await page.getByText(/first to hear when Chaos Fan Edition 001/i).waitFor();
   });
   await check('shop: only Chaos Fan Edition 001 is marketed; no checkout or bundle catalogue', async () => {
     const shop = await desktop.context.newPage();
@@ -108,7 +117,9 @@ try {
       await shop.getByText(/Sales are not open; price and delivery availability/i).waitFor();
     });
     await shop.getByRole('link', { name: /Get the Fan launch alert/i }).first().click();
-    assert.equal(new URL(shop.url()).hash, '#join');
+    await shop.waitForURL(/\/join#fan-updates$/);
+    assert.equal(new URL(shop.url()).pathname, '/join');
+    assert.equal(new URL(shop.url()).hash, '#fan-updates');
     await shop.getByRole('button', { name: /Count me in — free/i }).waitFor();
     await shop.close();
   });
@@ -132,14 +143,28 @@ try {
     assert.match(h['content-security-policy'], /frame-ancestors 'none'/);
     assert.match(h['content-security-policy'], /object-src 'none'/);
   });
+  await check('city directory: Germany 100 and independent international listings', async () => {
+    const cities = await desktop.context.newPage();
+    await cities.goto(`${BASE}/cities`, { waitUntil: 'domcontentloaded' });
+    await cities.getByRole('status').filter({ hasText: '100 cities in Germany' }).waitFor();
+    await cities.getByRole('searchbox', { name: /Search cities/i }).fill('Lunen');
+    await cities.getByText('Lünen', { exact: true }).waitFor();
+    await cities.getByRole('combobox', { name: 'Country' }).selectOption('CM');
+    await cities.getByText('Douala', { exact: true }).waitFor();
+    await cities.getByRole('searchbox', { name: /Search cities/i }).fill('Not a real city 789');
+    await cities.getByText(/You can still add any city/i).waitFor();
+    await cities.close();
+  });
   await desktop.context.close();
 
   const mobile = await visit({ width: 375, height: 812 }, 'mobile');
   await check('mobile: challenge and signup remain accessible', async () => {
     await mobile.page.getByRole('radio', { name: /Two entirely different shoes/i }).check();
     await mobile.page.getByText('Management has been notified.').first().waitFor();
-    await mobile.page.getByRole('button', { name: /Count me in — free/i }).waitFor();
     await mobile.page.getByRole('link', { name: /Meet the Chaos Fan/i }).waitFor();
+    await mobile.page.goto(`${BASE}/?from=mobile#join`, { waitUntil: 'domcontentloaded' });
+    await mobile.page.waitForURL(/\/join\?from=mobile$/);
+    await mobile.page.getByRole('button', { name: /Count me in — free/i }).waitFor();
   });
   await check('mobile: Fan-only shop has no overflow and shows only one featured product', async () => {
     const shop = await mobile.context.newPage();

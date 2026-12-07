@@ -6,7 +6,7 @@ const base = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:3000';
 const routes = ['', '/the-chaos-walk', '/10000-step-challenge', '/walk-for-a-cause', '/companies', '/groups', '/cities', '/city-leads', '/the-cause', '/become-a-partner', '/schools', '/shop', '/shop/chaos-fan', '/join', '/guides', '/about', '/faq', '/contact', '/privacy', '/terms', '/imprint',
 '/guides/how-many-miles-is-10000-steps','/guides/how-long-to-walk-10000-steps','/guides/10000-steps-in-km','/guides/10000-steps-calories','/guides/10k-walk-training-plan','/guides/walking-challenge-team-names','/guides/walking-challenge-ideas','/guides/how-to-organize-a-charity-walk','/guides/how-to-start-a-walking-group','/guides/walking-scavenger-hunt'];
 await mkdir('smoke-artifacts', { recursive:true });
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {})});
 let passed = 0;
 try {
   for (const width of [375, 1440]) {

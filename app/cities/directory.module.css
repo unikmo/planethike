@@ -1,0 +1,17 @@
+.directory { max-width: 1050px; margin: 0 auto; padding: 48px 24px; }
+.directory h2 { font-size: clamp(2.4rem, 6vw, 4.3rem); margin: .25em 0; line-height: 1.04; letter-spacing: -.06em; }
+.directory p { max-width: 64ch; line-height: 1.6; }
+.chip { font-size: .75rem; letter-spacing: .13em; font-weight: 800; }
+.filters { margin: 24px 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.filters label { display: grid; gap: 7px; font-size: .93rem; font-weight: 700; min-width: 0; }
+.filters input, .filters select { min-width: 0; width: 100%; min-height: 46px; border: 1px solid #c3c0b9; border-radius: 8px; padding: 10px 12px; color: #141414; background: #fff; font: inherit; }
+.summary { font-weight: 700; }
+.list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; gap: 8px; }
+.list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 12px; border-radius: 8px; background: #f0eee7; min-width: 0; }
+.list strong { overflow-wrap: anywhere; }
+.list span { color: #3d3d3a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.more { border: 1px solid #161616; border-radius: 99px; padding: 10px 18px; min-height: 44px; margin-top: 12px; background: #fff; color: #161616; font-weight: 700; cursor: pointer; }
+.sources { margin-top: 24px; font-size: .9rem; }
+.sources a { color: inherit; text-decoration: underline; }
+@media (max-width: 680px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .directory { padding: 32px 16px; } .filters, .list { grid-template-columns: 1fr; } }

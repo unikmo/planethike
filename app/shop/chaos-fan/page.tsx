@@ -25,7 +25,7 @@ export default function Page() {
       {q:'How much will it cost?',a:'The target price is €19.99 in Europe, not a final offer. Local prices and delivery terms will be confirmed before checkout opens.'}
     ]}
     ctaLabel="Get the Edition 001 alert"
-    ctaHref="/#join"
+    ctaHref="/join#fan-updates"
     secondaryLabel="View Edition 001"
     secondaryHref="/shop"
   />;

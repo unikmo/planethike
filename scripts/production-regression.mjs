@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = 'https://planethike.org';
-const paths = ['/', '/shop', '/shop/chaos-fan', '/the-chaos-walk', '/faq', '/privacy', '/city-leads'];
-const browser = await chromium.launch({ headless: true });
+const paths = ['/', '/join', '/shop', '/shop/chaos-fan', '/the-chaos-walk', '/faq', '/privacy', '/city-leads'];
+const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
 let checks = 0;
 try {
   for (const viewport of [{width:375,height:812}, {width:768,height:1024}, {width:1440,height:900}]) {
@@ -28,7 +28,7 @@ try {
       checks++;
     }
     if (viewport.width === 375) {
-      await page.goto(base);
+      await page.goto(base+'/join');
       const merch = page.locator('input[name="merchandise_interest"]');
       const marketing = page.locator('input[name="marketing_consent"]');
       const privacy = page.locator('input[name="privacy_accepted"]');

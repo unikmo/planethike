@@ -8,11 +8,16 @@ import { trackEvent } from './analytics';
 
 const OTHER_CITY = 'City not yet listed';
 
+function citySearchKey(value: string) {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en');
+}
+
 export default function PreregisterForm() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const [countryCode, setCountryCode] = useState('');
   const [citySelection, setCitySelection] = useState('');
+  const [cityQuery, setCityQuery] = useState('');
   const [submittedInterest, setSubmittedInterest] = useState('walker');
   const [fanAlertRequested, setFanAlertRequested] = useState(false);
   const [confirmationEmailSent, setConfirmationEmailSent] = useState(false);
@@ -22,6 +27,17 @@ export default function PreregisterForm() {
     () => participationCountries.find((country) => country.code === countryCode),
     [countryCode],
   );
+
+  const matchingCities = useMemo(() => {
+    const query = citySearchKey(cityQuery.trim());
+    return (selectedCountry?.cities ?? []).filter((city) =>
+      city !== OTHER_CITY && (!query || citySearchKey(city).includes(query)),
+    );
+  }, [selectedCountry, cityQuery]);
+
+  const cityOptions = citySelection && citySelection !== OTHER_CITY && !matchingCities.includes(citySelection)
+    ? [citySelection, ...matchingCities]
+    : matchingCities;
 
   function markStarted() {
     if (started.current) return;
@@ -63,6 +79,7 @@ export default function PreregisterForm() {
       formElement.reset();
       setCountryCode('');
       setCitySelection('');
+      setCityQuery('');
     } catch (error) {
       setStatus('error');
       setMessage(error instanceof Error ? error.message : 'Unable to pre-register right now.');
@@ -107,6 +124,7 @@ export default function PreregisterForm() {
             onChange={(event) => {
               setCountryCode(event.target.value);
               setCitySelection('');
+              setCityQuery('');
             }}
             required
           >
@@ -116,21 +134,38 @@ export default function PreregisterForm() {
             ))}
           </select>
         </label>
-        <label>
-          <span>Your city</span>
-          <select
-            name="city"
-            value={citySelection}
-            onChange={(event) => setCitySelection(event.target.value)}
-            disabled={!selectedCountry}
-            required
-          >
-            <option value="" disabled>{selectedCountry ? 'Select city' : 'Choose country first'}</option>
-            {selectedCountry?.cities.map((city) => (
-              <option key={city} value={city}>{city}</option>
-            ))}
-          </select>
-        </label>
+        <div className={styles.cityControls}>
+          <label>
+            <span>Your city</span>
+            <select
+              id="preregister-city"
+              name="city"
+              value={citySelection}
+              onChange={(event) => setCitySelection(event.target.value)}
+              disabled={!selectedCountry}
+              required
+            >
+              <option value="" disabled>{selectedCountry ? 'Select city' : 'Choose country first'}</option>
+              {cityOptions.map((city) => <option key={city} value={city}>{city}</option>)}
+              {selectedCountry && <option value={OTHER_CITY}>{OTHER_CITY}</option>}
+            </select>
+          </label>
+          {selectedCountry && selectedCountry.cities.length > 10 && (
+            <div className={styles.citySearch}>
+              <input
+                type="search"
+                aria-label="Filter cities"
+                aria-controls="preregister-city"
+                placeholder="Filter cities"
+                value={cityQuery}
+                onChange={(event) => setCityQuery(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }}
+                maxLength={70}
+              />
+              <span className={styles.screenReaderStatus} role="status">{matchingCities.length} matching cities. You can always add another city.</span>
+            </div>
+          )}
+        </div>
       </div>
 
       {citySelection === OTHER_CITY && (
@@ -146,41 +181,29 @@ export default function PreregisterForm() {
         </label>
       )}
 
-      <div className={styles.row}>
-        <label>
-          <span>I want to</span>
-          <select name="interest" defaultValue="walker">
-            <option value="walker">Walk The Chaos Walk</option>
-            <option value="team">Bring a group / team</option>
-            <option value="volunteer">Volunteer with my city crew</option>
-            <option value="host">Lead The Chaos Walk in my city</option>
-          </select>
-        </label>
-        <div aria-live="polite">
-          <span className={styles.availabilityLabel}>Chaos Fan · Edition 001</span>
-          <p className={styles.availabilityText}>
-            {!selectedCountry
-              ? 'Choose your country to see the current Fan launch plan.'
-              : selectedCountry.commerce
-                ? 'Chaos Fan Edition 001 is being planned for your market. Tick the optional alert for ordering news; availability is not confirmed.'
-                : 'You can still join the walk. Shop availability for your country will be announced separately.'}
-          </p>
-        </div>
-      </div>
+      <label>
+        <span>I want to</span>
+        <select name="interest" defaultValue="walker">
+          <option value="walker">Walk</option>
+          <option value="team">Bring a group</option>
+          <option value="volunteer">Volunteer</option>
+          <option value="host">Lead my city</option>
+        </select>
+      </label>
 
-      <fieldset className={styles.choiceGroup}>
-        <legend>Keep me in the loop</legend>
+      <fieldset className={styles.choiceGroup} id="fan-updates">
+        <legend>Preferences</legend>
+        <label className={styles.checkboxLabel}>
+          <input name="privacy_accepted" type="checkbox" required />
+          <span>I’ve read the <a href="/privacy">privacy notice</a> and agree to the processing needed for my pre-registration.</span>
+        </label>
         <label className={styles.checkboxLabel}>
           <input name="merchandise_interest" type="checkbox" />
-          <span>Notify me when Chaos Fan Edition 001 ordering opens. Optional — no purchase or deposit required.</span>
+          <span>Email me when Chaos Fan orders open (optional).</span>
         </label>
         <label className={styles.checkboxLabel}>
           <input name="marketing_consent" type="checkbox" />
-          <span>Send me occasional PlanetHike event updates. I can unsubscribe at any time.</span>
-        </label>
-        <label className={styles.checkboxLabel}>
-          <input name="privacy_accepted" type="checkbox" required />
-          <span>I have read the <a href="/privacy">privacy notice</a> and agree to the processing needed to manage my pre-registration.</span>
+          <span>Email me occasional PlanetHike updates (optional; unsubscribe anytime).</span>
         </label>
       </fieldset>
 
@@ -192,7 +215,7 @@ export default function PreregisterForm() {
       </button>
 
       <p className={styles.microcopy}>
-        Officially unofficial misfit list. Free, no purchase required. This is first-access interest, not a confirmed city ticket. We’ll email local details when confirmed.
+        No purchase needed. This is not a ticket. We’ll email local details when confirmed.
       </p>
       {status === 'error' && <p className={styles.error} role="alert">{message}</p>}
     </form>

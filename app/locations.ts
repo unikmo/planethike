@@ -1,3 +1,9 @@
+import rawCityDirectory from './cityDirectory.data.json';
+
+export type DirectoryCity = { name: string; population: number };
+export const cityDirectory = rawCityDirectory as Record<string, DirectoryCity[]>;
+export const OTHER_CITY = 'City not yet listed';
+
 export type ParticipationCountry = {
   code: string;
   name: string;
@@ -8,7 +14,7 @@ export type ParticipationCountry = {
 // Participation and commerce are intentionally separate.
 // A country can join The Chaos Walk even when PlanetHike does not sell/ship merchandise there.
 // Commerce is conservative for launch and can expand once Gelato delivery economics are verified.
-export const participationCountries: ParticipationCountry[] = [
+const baseParticipationCountries: ParticipationCountry[] = [
   { code: 'AU', name: 'Australia', commerce: true, cities: ['Sydney', 'Melbourne', 'Brisbane', 'Perth', 'City not yet listed'] },
   { code: 'AT', name: 'Austria', commerce: true, cities: ['Vienna', 'Salzburg', 'Graz', 'City not yet listed'] },
   { code: 'BE', name: 'Belgium', commerce: true, cities: ['Brussels', 'Antwerp', 'Ghent', 'City not yet listed'] },
@@ -67,6 +73,18 @@ export const participationCountries: ParticipationCountry[] = [
   { code: 'TH', name: 'Thailand', commerce: false, cities: ['Bangkok', 'Chiang Mai', 'City not yet listed'] },
   { code: 'VN', name: 'Vietnam', commerce: false, cities: ['Ho Chi Minh City', 'Hanoi', 'City not yet listed'] },
 ];
+
+export const participationCountries = baseParticipationCountries
+  .map((country): ParticipationCountry => ({
+    ...country,
+    cities: [
+      ...new Set([
+        ...(cityDirectory[country.code] ?? []).map(({ name }) => name),
+        ...country.cities.filter((name) => name !== OTHER_CITY),
+      ]),
+    ].sort((a, b) => a.localeCompare(b, 'en')).concat(OTHER_CITY),
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
 export const countryByCode = Object.fromEntries(
   participationCountries.map((country) => [country.code, country]),

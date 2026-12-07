@@ -28,7 +28,7 @@ export default function ShopPage() {
           <h1>One Fan.<br/><em>Zero normal.</em></h1>
           <p>The official accessory of unofficial chaos. One unmistakable Fan in the air. Thousands of people in their own mismatched shoes. No uniform required.</p>
           <div className="commerceHeroActions">
-            <a href="/#join" className="commercePrimary">Get the Fan launch alert <ArrowRight size={17}/></a>
+            <a href="/join#fan-updates" className="commercePrimary">Get the Fan launch alert <ArrowRight size={17}/></a>
             <a href="#fan" className="commerceSecondary">Meet Edition 001 <ArrowRight size={17}/></a>
           </div>
           <small>Free walk registration and Fan launch interest are separate. Tick the optional Fan alert on the registration form. Sales are not open; price and delivery availability will be confirmed before orders are accepted.</small>
@@ -50,7 +50,7 @@ export default function ShopPage() {
               <strong>Target price €19.99 · final price pending</strong>
             </div>
             <p>A real, colourful folding hand fan designed for the shared photo moment and to keep long after the walk. Not an entry ticket. No purchase required to participate.</p>
-            <a className="commerceFanProductLink" href="/#join">Join the Fan alert <ArrowRight size={17}/></a>
+            <a className="commerceFanProductLink" href="/join#fan-updates">Join the Fan alert <ArrowRight size={17}/></a>
           </article>
           <div className="commerceFanOnlyStory">
             <span className="commerceEyebrow">WHY JUST ONE?</span>
@@ -90,7 +90,7 @@ export default function ShopPage() {
         <p className="commerceEyebrow">EDITION 001 · FAN LAUNCH ALERT</p>
         <h2>First in line.<br/>Still free to walk.</h2>
         <p>Register your interest in The Chaos Walk. Tick the optional Fan alert for news of Edition 001. No payment is taken.</p>
-        <a href="/#join" className="commercePrimary">Get the Fan launch alert <ArrowRight size={17}/></a>
+        <a href="/join#fan-updates" className="commercePrimary">Get the Fan launch alert <ArrowRight size={17}/></a>
       </section>
     </main>
   );

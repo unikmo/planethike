@@ -9,7 +9,8 @@ import {
   Users,
 } from 'lucide-react';
 import MobileMenu from './MobileMenu';
-import PreregisterForm from './PreregisterForm';
+import LegacyJoinRedirect from './LegacyJoinRedirect';
+import homeJoin from './HomeJoinBanner.module.css';
 import ShoeChallenge from './ShoeChallenge';
 
 const cityNames = ['Berlin', 'London', 'Paris', 'Málaga', 'New York', 'Cape Town', 'Sydney', 'Dubai'];
@@ -17,6 +18,7 @@ const cityNames = ['Berlin', 'London', 'Paris', 'Málaga', 'New York', 'Cape Tow
 export default function Home() {
   return (
     <main className="luxHome">
+      <LegacyJoinRedirect />
       <header className="luxHeader">
         <a className="luxBrand" href="#top" aria-label="PlanetHike home">PLANETHIKE</a>
         <nav className="luxNav" aria-label="Primary navigation">
@@ -26,7 +28,7 @@ export default function Home() {
           <a href="/shop">Chaos Fan</a>
           <a href="/about">About</a>
         </nav>
-        <a className="luxHeaderCta" href="#join">Join the chaos — free</a>
+        <a className="luxHeaderCta" href="/join">Join the chaos — free</a>
         <MobileMenu />
       </header>
 
@@ -36,9 +38,9 @@ export default function Home() {
           <p className="luxEyebrow">THE CHAOS WALK · EDITION 001</p>
           <h1>Two different shoes.<br/><span>Your own everything.</span></h1>
           <p className="luxCampaignLine">10,000 steps. Zero normal.</p>
-          <p className="luxLead">For one day, your city is invited to look wrong on purpose. Two different shoes. Your own clothes. Bring a friend. The walk is free.</p>
+          <p className="luxHeroLead">For one day, your city is invited to look wrong on purpose. Two different shoes. Your own clothes. Bring a friend. The walk is free.</p>
           <div className="luxHeroActions">
-            <a className="luxButton luxButtonDark" href="#join">Join the chaos — free <ArrowRight size={17}/></a>
+            <a className="luxButton luxButtonDark" href="/join">Join the chaos — free <ArrowRight size={17}/></a>
             <a className="luxButton luxButtonGhost" href="#shoe-challenge">How wrong are your shoes? <ArrowRight size={17}/></a>
           </div>
           <a className="luxFanHeroLink" href="#chaos-fan">Meet the Chaos Fan — Edition 001 <ArrowRight size={15}/></a>
@@ -47,7 +49,7 @@ export default function Home() {
       </section>
 
       <section className="luxPathGrid" aria-label="Ways to take part">
-        <a href="#join" className="luxPath">
+        <a href="/join" className="luxPath">
           <span className="luxPathIcon"><Footprints size={23}/></span>
           <div><small>01 · PARTICIPATE</small><strong>Join the chaos</strong><p>Raise your hand for your city. Free first-access, no purchase.</p></div>
           <ArrowRight size={19}/>
@@ -107,7 +109,7 @@ export default function Home() {
           <h2>The official accessory<br/>of unofficial chaos.</h2>
           <p>One city. Thousands of mismatched shoes. One unmistakable Fan in the air. Chaos Fan Edition 001 is the collectible you’ll want in the group photo and long after the walk. Completely optional: the walk is free, with or without one.</p>
           <div className="luxStatus"><span className="luxStatusDot"/> The only Edition 001 collectible · Orders not open yet</div>
-          <a className="luxButton luxButtonLight" href="#join">Get first access to Edition 001 <ArrowRight size={17}/></a>
+          <a className="luxButton luxButtonLight" href="/join#fan-updates">Get first access to Edition 001 <ArrowRight size={17}/></a>
           <a className="luxFanDetailsLink" href="/shop">Explore the Chaos Fan <ArrowRight size={15}/></a>
         </div>
       </section>
@@ -120,7 +122,7 @@ export default function Home() {
         </div>
         <div className="luxCityNames" aria-label="Example interest locations">
           {cityNames.map((city) => <span key={city}>{city}</span>)}
-          <a href="#join">Your city? <ArrowRight size={18}/></a>
+          <a href="/join">Your city? <ArrowRight size={18}/></a>
         </div>
       </section>
 
@@ -146,13 +148,13 @@ export default function Home() {
         <div><HeartHandshake size={27}/><strong>20% for a local cleft organisation.</strong><p>Each local walk organisation selects its beneficiary, which may also host the walk. The receiving organisation and final donation are reported after the relevant Fan-sales period closes.</p></div>
       </section>
 
-      <section className="luxJoin" id="join">
-        <div className="luxJoinHead">
-          <p className="luxEyebrow">SUNDAY, 17 OCTOBER 2027 · FIRST-ACCESS LIST OPEN</p>
-          <h2>Your city has enough normal people.</h2>
-          <p>Become one of its officially unofficial misfits. Free first-access. No special outfit required — just two different shoes and the confidence to explain yourself to absolutely nobody. We’ll email confirmed local details when they’re ready.</p>
+      <section className={homeJoin.banner} id="join" aria-labelledby="homepage-join-title">
+        <div className={homeJoin.inner}>
+          <p className="luxEyebrow">SUNDAY, 17 OCTOBER 2027</p>
+          <h2 id="homepage-join-title">The shoes don’t match.</h2>
+          <p>Pick your city. We’ll email you when a local walk is confirmed.</p>
+          <a className="luxButton luxButtonDark" href="/join">Pre-register free <ArrowRight size={17}/></a>
         </div>
-        <div className="luxJoinForm"><PreregisterForm /></div>
       </section>
 
       <footer className="luxFooter">
