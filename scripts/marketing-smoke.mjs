@@ -49,9 +49,26 @@ try {
   const desktop = await visit({ width: 1440, height: 900 }, 'desktop');
   const page = desktop.page;
   await check('hero signature and free signup CTA', async () => {
-    await page.getByRole('heading', { name: /Two different shoes/i }).waitFor();
+    await page.locator('.luxHero h1').getByText(/don’t match/i).waitFor();
     await page.getByText('10,000 steps. Zero normal.').first().waitFor();
     assert.ok(await page.getByRole('link', { name: /Join the chaos — free/i }).count() >= 1);
+  });
+  await check('homepage separates direct donations from merchandise', async () => {
+    const cause = page.locator('.luxCause');
+    assert.match(await cause.innerText(), /cleft awareness/i);
+    assert.match(await cause.innerText(), /Donate directly to the local cleft organisation/i);
+    assert.doesNotMatch(await page.locator('main').innerText(), /20%.*cleft organisation/i);
+  });
+  await check('the homepage loads the new uncropped hero', async () => {
+    const hero = page.locator('.luxHeroMedia');
+    const bg = await hero.evaluate(element => {
+      const css = getComputedStyle(element);
+      return {backgroundImage: css.backgroundImage, backgroundSize: css.backgroundSize};
+    });
+    assert.match(bg.backgroundImage, /home-chaos-shoes\.webp/);
+    assert.equal(bg.backgroundSize, 'contain');
+    const response = await page.request.get(new URL('/visuals/home-chaos-shoes.webp', BASE).href);
+    assert.equal(response.status(), 200);
   });
   await check('hero fan CTA reaches optional collectible', async () => {
     await page.getByRole('link', { name: /Meet the Chaos Fan/i }).click();

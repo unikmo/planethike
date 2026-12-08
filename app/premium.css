@@ -72,11 +72,8 @@ body {
 
 .luxHeroMedia {
   position: absolute;
-  inset: 76px 0 0;
-  background-image: linear-gradient(90deg, rgba(245,239,230,.98) 0%, rgba(245,239,230,.93) 29%, rgba(245,239,230,.5) 45%, rgba(245,239,230,.03) 60%), url('/visuals/chaos-hero.webp');
-  background-size: cover, contain;
-  background-position: center, right bottom;
-  background-repeat: no-repeat;
+  inset: 76px 0 0 50%;
+  background: #e8ded1 url('/visuals/home-chaos-shoes.webp') center / contain no-repeat;
 }
 
 .luxHeroCopy {
@@ -188,7 +185,7 @@ body {
 .luxSignature h2 em { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
 .luxSignatureCopy > p:not(.luxEyebrow) { max-width: 580px; margin: 30px 0; color: #57575b; font-size: 18px; line-height: 1.55; }
 .luxTextLink { display: inline-flex; gap: 8px; align-items: center; width: fit-content; color: var(--lux-ink); font-size: 13px; font-weight: 700; border-bottom: 1px solid rgba(11,11,12,.65); padding-bottom: 4px; }
-.luxSignatureImage { min-height: 560px; background: #e8dfd4 url('/visuals/chaos-crosswalk.webp') center/contain no-repeat; }
+.luxSignatureImage { min-height: 560px; background: #e8dfd4 url('/visuals/home-chaos-group.webp') center/contain no-repeat; }
 
 .luxNoUniform { padding: 130px clamp(24px, 5vw, 82px); background: #fff; }
 .luxNoUniformHead { max-width: 980px; margin-bottom: 82px; }
@@ -257,6 +254,7 @@ body {
 .luxCause > div { min-height: 210px; padding: 34px; border-right: 1px solid var(--lux-line); }
 .luxCause > div:last-child { border-right: 0; }
 .luxCause strong { display: block; margin: 40px 0 8px; font-size: 18px; }
+.luxCause a { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .luxCause p { margin: 0; color: #6b6b6f; font-size: 13px; line-height: 1.5; }
 
 .luxJoin { padding: 130px clamp(24px, 5vw, 82px); display: grid; grid-template-columns: .9fr 1.1fr; gap: 8vw; align-items: start; background: #f1efe9; }
@@ -332,7 +330,7 @@ body {
   .luxNav, .luxHeaderCta { display: none; }
   .luxHeader .mobileNav { display: block; justify-self: end; }
   .luxHero { padding-top: 68px; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
-  .luxHeroMedia { position: relative; inset: auto; grid-row: 2; grid-column: 1; width: min(100%, 540px); justify-self: center; aspect-ratio: 4 / 5; background: #e8ded1 url('/visuals/chaos-woman.webp') center/contain no-repeat; }
+  .luxHeroMedia { position: relative; inset: auto; grid-row: 2; grid-column: 1; width: min(100%, 540px); justify-self: center; aspect-ratio: 4 / 5; background: #e8ded1 url('/visuals/home-chaos-shoes.webp') center/contain no-repeat; }
   .luxHeroCopy { grid-row: 1; grid-column: 1; width: 100%; min-height: 0; padding: 64px 24px 32px; justify-content: flex-start; }
   .luxHero h1 { font-size: clamp(58px, 10vw, 92px); max-width: 720px; }
   .luxHeroLead { font-size: 26px; max-width: 650px; }
