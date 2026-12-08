@@ -59,16 +59,16 @@ try {
     assert.match(await cause.innerText(), /Donate directly to the local cleft organisation/i);
     assert.doesNotMatch(await page.locator('main').innerText(), /20%.*cleft organisation/i);
   });
-  await check('the homepage loads the new uncropped hero', async () => {
-    const hero = page.locator('.luxHeroMedia');
-    const bg = await hero.evaluate(element => {
-      const css = getComputedStyle(element);
-      return {backgroundImage: css.backgroundImage, backgroundSize: css.backgroundSize};
-    });
-    assert.match(bg.backgroundImage, /home-chaos-shoes\.webp/);
-    assert.equal(bg.backgroundSize, 'contain');
-    const response = await page.request.get(new URL('/visuals/home-chaos-shoes.webp', BASE).href);
-    assert.equal(response.status(), 200);
+  await check('the homepage shows the entire crowd hero', async () => {
+    const hero = page.locator('.crowdHeroPicture img');
+    assert.match(await hero.getAttribute('src'), /home-chaos-crowd\.webp/);
+    const dimensions = await hero.evaluate(image => ({
+      natural: image.naturalWidth / image.naturalHeight,
+      rendered: image.clientWidth / image.clientHeight,
+      loaded: image.complete && image.naturalWidth > 0
+    }));
+    assert.ok(dimensions.loaded);
+    assert.ok(Math.abs(dimensions.natural - dimensions.rendered) < 0.02);
   });
   await check('hero fan CTA reaches optional collectible', async () => {
     await page.getByRole('link', { name: /Meet the Chaos Fan/i }).click();
@@ -175,6 +175,14 @@ try {
   await desktop.context.close();
 
   const mobile = await visit({ width: 375, height: 812 }, 'mobile');
+  await check('mobile: crowd hero uses the small asset without cropping', async () => {
+    const image = mobile.page.locator('.crowdHeroPicture img');
+    const data = await image.evaluate(img => ({
+      source: img.currentSrc, ratio: img.clientWidth / img.clientHeight, natural: img.naturalWidth / img.naturalHeight
+    }));
+    assert.match(data.source, /home-chaos-crowd-mobile\.webp/);
+    assert.ok(Math.abs(data.ratio - data.natural) < 0.02);
+  });
   await check('mobile: challenge and signup remain accessible', async () => {
     await mobile.page.getByRole('radio', { name: /Two entirely different shoes/i }).check();
     await mobile.page.getByText('Management has been notified.').first().waitFor();

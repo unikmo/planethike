@@ -32,12 +32,24 @@ export default function Home() {
         <MobileMenu />
       </header>
 
-      <section className="luxHero" id="top">
-        <div className="luxHeroMedia" role="img" aria-label="Walker holding the colourful Chaos Fan, wearing a blue trainer and a brown hiking boot" />
-        <div className="luxHeroCopy">
+      <section className="luxHero luxHeroCrowd" id="top">
+        <div className="crowdHeroIntro">
           <p className="luxEyebrow">THE CHAOS WALK · EDITION 001</p>
-          <h1>The shoes<br/><span>don’t match.</span></h1>
+          <h1>The shoes <span>don’t match.</span></h1>
           <p className="luxCampaignLine">10,000 steps. Zero normal.</p>
+        </div>
+        <picture className="luxHeroMedia crowdHeroPicture">
+          <source media="(max-width: 720px)" srcSet="/visuals/home-chaos-crowd-mobile.webp"/>
+          <img
+            src="/visuals/home-chaos-crowd.webp"
+            alt="A crowd in a leafy square laughing together, with mismatched shoes and socks, playful outfits, and colourful folding fans."
+            width={1920}
+            height={1080}
+            loading="eager"
+            fetchPriority="high"
+          />
+        </picture>
+        <div className="crowdHeroDetails">
           <p className="luxHeroLead">Pick two shoes that have no business together. Bring a friend and walk 10,000 steps for free.</p>
           <div className="luxHeroActions">
             <a className="luxButton luxButtonDark" href="/join">Join the chaos — free <ArrowRight size={17}/></a>
