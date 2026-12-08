@@ -27,6 +27,27 @@ try {
         assert.equal(style.display,'grid',`legal layout unstyled at ${path}`);
         await page.screenshot({path:`smoke-artifacts/${path.slice(1)}-${width}.png`,fullPage:true});
       }
+      if (path==='/city-leads') {
+        const apply = page.getByRole('link', {name:'Apply to lead your city', exact:true});
+        const briefs = page.getByRole('link', {name:'Host Partner Brief (PDF)', exact:true});
+        assert.equal(await apply.count(), 2);
+        assert.equal(await briefs.count(), 2);
+        for (let i=0; i<2; i++) {
+          assert.equal(await apply.nth(i).getAttribute('href'), '/city-leads/apply');
+          assert.equal(await briefs.nth(i).getAttribute('href'), '/briefs/planethike-host-partner-brief-en.pdf');
+        }
+        assert.ok(await page.locator('main article p').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 16);
+        const pdf = await page.request.get(base + await briefs.first().getAttribute('href'));
+        assert.equal(pdf.status(), 200);
+        assert.match(pdf.headers()['content-type'], /^application\/pdf/);
+        assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-');
+        const reject = page.getByRole('button', {name:'Reject optional cookies', exact:true});
+        if (await reject.isVisible()) await reject.click();
+        await page.screenshot({path:`smoke-artifacts/city-leads-${width}.png`,fullPage:true});
+        await apply.nth(width===375 ? 1 : 0).click();
+        assert.equal(new URL(page.url()).pathname, '/city-leads/apply');
+        await page.locator('main form').waitFor();
+      }
       if (path==='/imprint') {
         assert.equal(await page.getByText('Consumer information').count(),0);
         assert.equal(await page.getByText('Website',{exact:true}).count(),0);
