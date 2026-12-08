@@ -28,6 +28,10 @@ try {
         await page.screenshot({path:`smoke-artifacts/${path.slice(1)}-${width}.png`,fullPage:true});
       }
       if (path==='/city-leads') {
+        const date = await page.getByText('Sunday, 17 October 2027', {exact:true}).boundingBox();
+        const header = await page.locator('header').boundingBox();
+        assert.ok(date && header && date.y >= header.y + header.height + 16,
+          'the event date should have space below the header');
         const apply = page.getByRole('link', {name:'Apply to lead your city', exact:true});
         const briefs = page.getByRole('link', {name:'Host Partner Brief (PDF)', exact:true});
         assert.equal(await apply.count(), 2);

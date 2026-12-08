@@ -27,9 +27,9 @@ function LeadActions() {
 export default function CityLeadsPage() {
   return (
     <main className={styles.page}>
-      <header className="subHeader">
+      <header className={`subHeader ${styles.header}`}>
         <a className="brand" href="/">PLANET<span>HIKE</span></a>
-        <a className="textLink dark" href="/"><ArrowLeft size={15} aria-hidden="true" /> Back to Chaos Walk</a>
+        <a className={`textLink dark ${styles.back}`} href="/"><ArrowLeft size={15} aria-hidden="true" /> Back to Chaos Walk</a>
         <MobileMenu />
       </header>
 
