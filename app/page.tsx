@@ -33,12 +33,12 @@ export default function Home() {
       </header>
 
       <section className="luxHero" id="top">
-        <div className="luxHeroMedia" role="img" aria-label="PlanetHike participant holding a colourful hand fan and wearing two deliberately different shoes" />
+        <div className="luxHeroMedia" role="img" aria-label="Walker holding the colourful Chaos Fan, wearing a blue trainer and a brown hiking boot" />
         <div className="luxHeroCopy">
           <p className="luxEyebrow">THE CHAOS WALK · EDITION 001</p>
-          <h1>Two different shoes.<br/><span>Your own everything.</span></h1>
+          <h1>The shoes<br/><span>don’t match.</span></h1>
           <p className="luxCampaignLine">10,000 steps. Zero normal.</p>
-          <p className="luxHeroLead">For one day, your city is invited to look wrong on purpose. Two different shoes. Your own clothes. Bring a friend. The walk is free.</p>
+          <p className="luxHeroLead">Pick two shoes that have no business together. Bring a friend and walk 10,000 steps for free.</p>
           <div className="luxHeroActions">
             <a className="luxButton luxButtonDark" href="/join">Join the chaos — free <ArrowRight size={17}/></a>
             <a className="luxButton luxButtonGhost" href="#shoe-challenge">How wrong are your shoes? <ArrowRight size={17}/></a>
@@ -69,22 +69,22 @@ export default function Home() {
       <section className="luxSignature">
         <div className="luxSignatureCopy">
           <p className="luxEyebrow">THE SIGNATURE</p>
-          <h2>Not a uniform.<br/>Not a costume.<br/><em>A visible choice.</em></h2>
-          <p>PlanetHike should be recognisable without making everyone look the same. The shared code is simple: two clearly different shoes. Everything else belongs to the person wearing them.</p>
+          <h2>One walk.<br/><em>No matching pairs.</em></h2>
+          <p>A trainer and a boot. A loafer and a running shoe. The more obvious the mismatch, the better.</p>
           <a className="luxTextLink" href="/the-chaos-walk">See how The Chaos Walk works <ArrowRight size={16}/></a>
         </div>
-        <div className="luxSignatureImage" role="img" aria-label="Participant with pink and blue mismatched shoes holding the Chaos Fan" />
+        <div className="luxSignatureImage" role="img" aria-label="Five walkers in mismatched shoes and playful outfits, with an open Chaos Fan in the middle" />
       </section>
 
       <section className="luxNoUniform">
         <div className="luxNoUniformHead">
-          <p className="luxEyebrow">ONE RULE. MANY PEOPLE.</p>
-          <h2>Wear your own thing.</h2>
-          <p>One ridiculous rule. Infinite ways to get it wrong on purpose.</p>
+          <p className="luxEyebrow">THE SHOE RULE</p>
+          <h2>Make the mismatch obvious.</h2>
+          <p>Two different shoes. Plenty of ways to get it wrong on purpose.</p>
         </div>
         <div className="luxPrinciples">
-          <article><span>01</span><h3>Keep your clothes.</h3><p>Denim, linen, office trousers, dresses, shorts, vintage, sportswear. The participant brings the personality.</p></article>
-          <article><span>02</span><h3>Give matching a day off.</h3><p>Different colours, silhouettes or styles. Make the mismatch obvious, but choose safe, comfortable shoes for walking.</p></article>
+          <article><span>01</span><h3>Start with your shoes.</h3><p>Pick two you’d never normally wear together.</p></article>
+          <article><span>02</span><h3>Make it walkable.</h3><p>Different colours, shapes or styles all work. Choose shoes you can comfortably walk 10,000 steps in.</p></article>
           <article><span>03</span><h3>The fan is optional.</h3><p>The colourful hand fan is a shared object for those who want it — never a requirement to belong.</p></article>
         </div>
       </section>
@@ -95,7 +95,7 @@ export default function Home() {
           <h2 id="shoe-divorce-title">Your shoes have been together long enough.</h2>
           <p>They’ve matched for years. Attended meetings together. Survived weddings together. Endured airport security together.</p>
           <p>On the Chaos Walk, give them some space.</p>
-          <strong>Two different shoes. One very questionable outfit decision. Everyone invited.</strong>
+          <strong>Two different shoes. Everyone invited.</strong>
           <a href="#shoe-challenge">Request your unofficial shoe inspection <ArrowRight size={17}/></a>
         </div>
       </section>
@@ -145,7 +145,7 @@ export default function Home() {
       <section className="luxCause">
         <div><Sparkles size={27}/><strong>Free to join.</strong><p>Participation stays separate from merchandise.</p></div>
         <div><Globe2 size={27}/><strong>Global idea. Local proof.</strong><p>City status is published only when local readiness is real.</p></div>
-        <div><HeartHandshake size={27}/><strong>20% for a local cleft organisation.</strong><p>Each local walk organisation selects its beneficiary, which may also host the walk. The receiving organisation and final donation are reported after the relevant Fan-sales period closes.</p></div>
+        <div><HeartHandshake size={27}/><strong>Walk for cleft awareness.</strong><p>Want to give? Donate directly to the local cleft organisation your hosts choose. PlanetHike doesn’t collect participant donations. <a href="/the-cause">About the cause</a></p></div>
       </section>
 
       <section className={homeJoin.banner} id="join" aria-labelledby="homepage-join-title">
@@ -158,7 +158,7 @@ export default function Home() {
       </section>
 
       <footer className="luxFooter">
-        <div><a className="luxBrand luxFooterBrand" href="#top">PLANETHIKE</a><p>Two different shoes. Your own everything.</p></div>
+        <div><a className="luxBrand luxFooterBrand" href="#top">PLANETHIKE</a><p>Two different shoes. 10,000 steps.</p></div>
         <div className="luxFooterLinks"><a href="/the-chaos-walk">The Walk</a><a href="/cities">Cities</a><a href="/city-leads">City Leads</a><a href="/join-the-team">Join the Team</a><a href="/shop">Chaos Fan</a><a href="/faq">FAQ</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/imprint">Imprint</a><a href="/contact">Contact</a></div>
         <small>© 2026 PlanetHike</small>
       </footer>
