@@ -61,7 +61,7 @@ try {
   });
   await check('the homepage shows the entire crowd hero', async () => {
     const hero = page.locator('.crowdHeroPicture img');
-    assert.match(await hero.getAttribute('src'), /home-chaos-crowd\.webp/);
+    assert.match(await hero.getAttribute('src'), /home-chaos-walk\.webp/);
     const dimensions = await hero.evaluate(image => ({
       natural: image.naturalWidth / image.naturalHeight,
       rendered: image.clientWidth / image.clientHeight,
@@ -180,7 +180,7 @@ try {
     const data = await image.evaluate(img => ({
       source: img.currentSrc, ratio: img.clientWidth / img.clientHeight, natural: img.naturalWidth / img.naturalHeight
     }));
-    assert.match(data.source, /home-chaos-crowd-mobile\.webp/);
+    assert.match(data.source, /home-chaos-walk-mobile\.webp/);
     assert.ok(Math.abs(data.ratio - data.natural) < 0.02);
   });
   await check('mobile: challenge and signup remain accessible', async () => {
