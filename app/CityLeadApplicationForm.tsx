@@ -43,7 +43,7 @@ export default function CityLeadApplicationForm() {
 
   if (status === 'success') {
     return (
-      <div className={styles.success} role="status">
+      <div className={`${styles.success} ${styles.cityLeadSuccess}`} role="status">
         <h2>Application received.</h2>
         <p>Thanks for raising your hand. We’ll review your application and contact you about the next step for your city.</p>
       </div>
@@ -51,7 +51,7 @@ export default function CityLeadApplicationForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} onFocusCapture={markStarted}>
+    <form className={`${styles.form} ${styles.cityLeadForm}`} onSubmit={submit} onFocusCapture={markStarted}>
       <div className={styles.row}>
         <label>
           <span>First name</span>
@@ -142,7 +142,6 @@ export default function CityLeadApplicationForm() {
       <button className={styles.submit} type="submit" disabled={status === 'loading'}>
         {status === 'loading' ? 'Submitting…' : 'Submit City Lead application'}
       </button>
-      <p className={styles.note}>Submitting starts the conversation; your city is announced only after the local plan is agreed.</p>
       {status === 'error' && <p className={styles.error} role="alert">{message}</p>}
     </form>
   );

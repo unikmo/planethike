@@ -1,0 +1,49 @@
+.bottomCta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 30px;
+  padding: 32px 5vw;
+  background: var(--pink, #f8d8e6);
+  color: #141414;
+}
+
+.bottomCta h2, .application h1, .help h2 {
+  margin: 0;
+  font: 700 1.5rem/1.2 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.bottomCta p { margin: 6px 0 0; font-size: 1rem; line-height: 1.5; }
+
+.application {
+  min-height: 100vh;
+  background: #fff;
+  color: #171717;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid #e1e1e1;
+}
+
+.back, .help a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.back { font-size: .9375rem; }
+
+.content {
+  width: min(100% - 32px, 44rem);
+  margin: 0 auto;
+  padding: 24px 0 48px;
+}
+
+.application h1 { margin-bottom: 18px; font-size: clamp(1.5rem, 3.2vw, 2rem); }
+.help { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e1e1e1; }
+.help h2 { font-size: 1.125rem; }
+.help p { margin: 9px 0 0; }

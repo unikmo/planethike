@@ -72,3 +72,57 @@
   .row { grid-template-columns: 1fr; }
   .success { padding: 38px 20px; }
 }
+
+/* The application is a working form, not a marketing hero. Keep volunteer styles unchanged. */
+.cityLeadForm {
+  max-width: none;
+  padding: 0;
+  gap: 16px;
+  border: 0;
+  background: transparent;
+}
+
+.cityLeadForm .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cityLeadForm label { min-width: 0; gap: 5px; }
+.cityLeadForm label > span, .cityLeadForm legend {
+  font-size: .9375rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.cityLeadForm input, .cityLeadForm select, .cityLeadForm textarea {
+  min-width: 0;
+  padding: 9px 11px;
+  border-color: #767676;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.cityLeadForm input, .cityLeadForm select { min-height: 44px; }
+.cityLeadForm textarea { min-height: 96px; }
+.cityLeadForm .checks { min-width: 0; padding: 12px 14px; border-radius: 4px; }
+.cityLeadForm .checkLabel { gap: 8px; }
+.cityLeadForm .checkLabel input { min-height: 0; padding: 0; }
+.cityLeadForm .checkLabel span { font-size: .9375rem; font-weight: 400; }
+
+.cityLeadForm .submit {
+  justify-self: start;
+  min-height: 44px;
+  padding: 9px 15px;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cityLeadForm .error { font-size: .9375rem; }
+.cityLeadSuccess { margin: 0; padding: 18px; background: #f5f7f5; color: #171717; text-align: left; }
+.cityLeadSuccess h2 { font: 700 1.25rem/1.3 system-ui, sans-serif; text-transform: none; }
+.cityLeadSuccess p { margin: 6px 0 0; font: inherit; }
+
+@media (max-width: 560px) {
+  .cityLeadForm .row { grid-template-columns: 1fr; gap: 12px; }
+  .cityLeadForm { gap: 12px; }
+}

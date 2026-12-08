@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import CityLeadApplicationForm from '../../CityLeadApplicationForm';
-import MobileMenu from '../../MobileMenu';
+import styles from '../cityLeads.module.css';
 
 export const metadata: Metadata = {
   title: 'Apply to Become a City Lead | PlanetHike',
@@ -11,39 +11,23 @@ export const metadata: Metadata = {
 
 export default function CityLeadApplyPage() {
   return (
-    <main className="seoPage">
-      <header className="seoHeader">
+    <main className={styles.application}>
+      <header className={styles.header}>
         <a className="brand" href="/">PLANET<span>HIKE</span></a>
-        <nav>
-          <a href="/the-chaos-walk">The Walk</a>
-          <a href="/cities">Cities</a>
-          <a href="/city-leads">City Leads</a>
-          <a href="/shop">Chaos Shop</a>
-        </nav>
-        <a className="seoHeaderCta" href="/join">Pre-register free</a>
-        <MobileMenu />
+        <a className={styles.back} href="/city-leads">Back to City Leads</a>
       </header>
 
-      <section className="seoHero">
-        <div>
-          <p className="seoEyebrow">CITY LEAD APPLICATION / SUNDAY, 17 OCTOBER 2027</p>
-          <h1>Tell us why your city needs The Chaos Walk.</h1>
-          <p className="seoLead">
-            You do not need to be a professional event organiser. You do need to know your city, bring people together and care about making the day safe, welcoming and unforgettable. If you represent a school, charity, community group or cleft organisation, you can also explore hosting or co-hosting as a local partner.
-          </p>
-        </div>
-        <aside className="seoHeroCard">
-          <span>THE CITY LEAD</span>
-          <strong>LOCAL ENERGY.<br/>SMALL CREW.<br/>BIG DAY.</strong>
-          <p>Start the application. If it feels like a fit, we’ll work through the next steps with you.</p>
-        </aside>
-      </section>
-
-      <section style={{ padding: '0 5vw 110px' }}>
+      <section className={styles.content} aria-labelledby="city-lead-application">
+        <h1 id="city-lead-application">Apply to lead your city</h1>
         <CityLeadApplicationForm />
-        <p style={{ marginTop: 24, maxWidth: 720 }}>Representing a school, charity, community group or cleft organisation? <a href="/become-a-partner">See the local-partner route</a>.</p>
+
+        <section className={styles.help} aria-labelledby="city-lead-next-steps">
+          <h2 id="city-lead-next-steps">What happens next?</h2>
+          <p>We’ll review your application and get in touch to talk through your local plan. We won’t announce your city until the plan is agreed.</p>
+          <p>The Chaos Walk is on <time dateTime="2027-10-17">Sunday, 17 October 2027</time>. You don’t need to be a professional event organiser.</p>
+          <p>Representing a school, charity, community group or cleft organisation? <a href="/become-a-partner">Explore hosting or co-hosting as a local partner</a>.</p>
+        </section>
       </section>
     </main>
   );
 }
-
