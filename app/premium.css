@@ -377,3 +377,42 @@ body {
   .luxPath, .luxButton { transition: none; }
 }
 
+
+
+/* Wide crowd artwork: use the whole frame rather than covering or masking it. */
+.luxHero.luxHeroCrowd {
+  display: block;
+  padding-top: 76px;
+  min-height: 0;
+  background: #f5efe6;
+  text-align: center;
+}
+.crowdHeroIntro { padding: clamp(20px, 3vw, 36px) 16px clamp(15px, 2vw, 25px); }
+.crowdHeroIntro .luxEyebrow { margin-bottom: 8px; }
+.luxHeroCrowd h1 {
+  margin: 0 auto;
+  max-width: 1140px;
+  font-size: clamp(2.15rem, 5vw, 4.65rem);
+  line-height: 1;
+}
+.luxHeroCrowd h1 span { color: #56514d; }
+.luxHeroCrowd .crowdHeroIntro .luxCampaignLine { margin: 9px 0 0; }
+.luxHeroCrowd .crowdHeroPicture {
+  position: static;
+  inset: auto;
+  display: block;
+  width: min(100%, 1320px);
+  aspect-ratio: auto;
+  margin: 0 auto;
+  background: none;
+}
+.crowdHeroPicture img { display: block; width: 100%; height: auto; }
+.crowdHeroDetails { padding: 18px 16px 27px; }
+.crowdHeroDetails .luxHeroLead { margin: 0 auto 15px; }
+.crowdHeroDetails .luxHeroActions { justify-content: center; }
+.crowdHeroDetails .luxFanHeroLink { margin-inline: auto; }
+@media (max-width: 900px) { .luxHero.luxHeroCrowd { padding-top: 68px; } }
+@media (max-width: 520px) {
+  .crowdHeroIntro { padding-inline: 10px; }
+  .crowdHeroDetails .luxHeroActions { margin: 0 auto; max-width: 380px; }
+}
