@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, MapPinned, ShieldCheck, Users } from 'lucide-react';
 import MobileMenu from '../MobileMenu';
+import styles from './cityLeads.module.css';
 
 const steps = [
   ['01', 'Apply', 'Tell us your city, your local connection and why you want to bring The Chaos Walk there.'],
@@ -62,11 +63,12 @@ export default function CityLeadsPage() {
         </div>
       </section>
 
-      <section className="leadCta">
-        <p>SUNDAY, 17 OCTOBER 2027 / CITY LEAD APPLICATIONS</p>
-        <h2>START SOMETHING<br/>YOUR CITY REMEMBERS.</h2>
-        <a className="button buttonDark" href="/city-leads/apply">Start your City Lead application <ArrowRight size={18}/></a>
-        <small>Applying starts the conversation. We’ll work through the local details with you before your city is announced.</small>
+      <section className={styles.bottomCta} aria-labelledby="city-lead-next">
+        <div>
+          <h2 id="city-lead-next">Ready to lead your city?</h2>
+          <p>Apply and we’ll work through the local details with you.</p>
+        </div>
+        <a className="button buttonDark" href="/city-leads/apply">Apply to lead your city <ArrowRight size={18} aria-hidden="true"/></a>
       </section>
     </main>
   );
