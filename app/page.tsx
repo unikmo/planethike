@@ -39,12 +39,11 @@ export default function Home() {
           <p className="luxCampaignLine">10,000 steps. Zero normal.</p>
         </div>
         <picture className="luxHeroMedia crowdHeroPicture">
-          <source media="(max-width: 720px)" srcSet="/visuals/home-chaos-families-mobile.webp"/>
           <img
-            src="/visuals/home-chaos-families.webp"
-            alt="Campaign illustration of children and adults walking together in a sunny park in colourful, clashing outfits, mismatched shoes and socks, with folding fans."
-            width={1600}
-            height={900}
+            src="/visuals/chaos-walk-diverse-hero.png"
+            alt="A diverse group walks and rolls together through a city in colourful outfits and mismatched shoes, with some carrying folding fans."
+            width={1672}
+            height={941}
             loading="eager"
             fetchPriority="high"
           />
