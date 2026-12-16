@@ -80,7 +80,7 @@ export default function ShopPage() {
           <HeartHandshake size={29}/>
           <div>
             <h2>Ridiculous fun. Real purpose.</h2>
-            <p>For each confirmed walk city, PlanetHike commits 20% of qualifying Chaos Fan sales revenue to a local cleft organisation selected by the local walk organisation. The recipient and final contribution will be reported after the relevant Fan-sales period closes.</p>
+            <p>PlanetHike directs 20% of qualifying Chaos Fan sales revenue to organisations it selects, mainly in Africa and Latin America. Voluntary local donations are separate and go directly to the organisation chosen by local hosts.</p>
             <p>Free participation is never conditional on purchasing the Fan.</p>
           </div>
         </div>

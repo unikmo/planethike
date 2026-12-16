@@ -17,7 +17,7 @@ export default function Page() {
       {heading:'Make the team visible',body:'Everyone keeps their own style. The shared code is two different shoes and the Chaos Fan — enough to connect the group without putting employees in a matching event uniform.'},
       {heading:'Easy to explain',body:'Pre-register the team, choose the city, aim for around 10,000 steps and dress deliberately off. The event is social, not competitive.'},
       {heading:'One company, several cities',body:'Teams in different locations can join the same Sunday, 17 October 2027 edition. Each office can walk with its local city or create its own group.'},
-      {heading:'Give the day another purpose',body:'For each confirmed walk city, PlanetHike commits 20% of qualifying Chaos Fan sales revenue to a named local cleft organisation. The local organisation may also choose to host or co-host the walk. We report the recipient and final donation after the relevant sales period closes.'}
+      {heading:'Give the day another purpose',body:'Local hosts choose a cleft-related organisation for voluntary direct donations. Separately, PlanetHike directs 20% of qualifying Chaos Fan sales revenue to organisations it selects, mainly in Africa and Latin America.'}
     ]}
     ctaLabel="Pre-register my team"
     ctaHref="/join"

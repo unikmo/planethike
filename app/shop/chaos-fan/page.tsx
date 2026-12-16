@@ -17,7 +17,7 @@ export default function Page() {
       {heading:'The shared icon',body:'Two different shoes are the visual code. The Chaos Fan is the one optional collectible for Edition 001: one recognisable object thousands of different-looking people can lift at the same moment.'},
       {heading:'Made for the photograph',body:'Open it during the walk, use it in Chaos Drops, lift it for the city-wide fan shot and keep Edition 001 afterwards.'},
       {heading:'Useful, not disposable',body:'It is a real hand fan first. The goal is an object that earns its place on a warm walk and still feels worth keeping after the event.'},
-      {heading:'Part of the ritual — and the local impact',body:'The Chaos Fan is event merchandise, not an entry requirement. For each confirmed walk city, PlanetHike commits 20% of qualifying Fan sales revenue to the named local cleft organisation. Qualifying revenue is the Fan item price excluding VAT and delivery charges, less refunds.'}
+      {heading:'Part of the ritual — and the wider impact',body:'The Chaos Fan is event merchandise, not an entry requirement. PlanetHike directs 20% of qualifying Chaos Fan sales revenue to organisations it selects, mainly in Africa and Latin America. Voluntary local donations are separate and go directly to the organisation chosen by local hosts.'}
     ]}
     faq={[
       {q:'Do I need the Chaos Fan to join?',a:'No. The Chaos Walk is free and buying merchandise is not an entry requirement. The Fan is the shared event object we strongly encourage participants to bring.'},

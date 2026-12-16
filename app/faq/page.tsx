@@ -22,7 +22,7 @@ export default function FaqPage() {
       {q:'How will the Chaos Fan be delivered?',a:'Home delivery and collection at confirmed city events are being evaluated. Final delivery regions, deadlines and costs will be published before any paid orders open.'},
       {q:'How do I know if my city is happening?',a:'Pre-register your city first. When a City Lead, crew and local route are ready, PlanetHike will publish the city details and email participants there.'},
       {q:'Can I lead The Chaos Walk in my city?',a:'Yes. Apply through the City Lead page. You do not need to be a professional event organiser, but you should know your city, be able to bring people together and care about safety and accessibility.'},
-      {q:'What cause does PlanetHike support?',a:'For each confirmed walk city, PlanetHike commits 20% of qualifying Chaos Fan sales revenue to a named local cleft organisation. Qualifying revenue is the Fan item price excluding VAT and delivery charges, less refunds. The local walk organisation selects the beneficiary, which may also choose to host or co-host the walk. We report the recipient and final donation after the sales period closes.'}
+      {q:'What cause does PlanetHike support?',a:'Local hosts choose a cleft-related organisation to receive voluntary donations directly. Separately, PlanetHike directs 20% of qualifying Chaos Fan sales revenue to organisations it selects, mainly in Africa and Latin America. PlanetHike does not collect or deduct from local donations.'}
     ]}
     ctaLabel="Pre-register free"
     ctaHref="/join"
