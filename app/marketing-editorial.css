@@ -185,3 +185,22 @@
   .commerceFanOnlyStory { padding: 12px; }
   .commerceFanOnly .commerceCta h2 { font-size: clamp(48px, 11vw, 85px); }
 }
+
+/* Official Edition 001 product artwork, never cropped into a lifestyle image. */
+.officialFanPreview {
+  margin: 0; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  background: #e8e4da; padding: clamp(12px, 2.4vw, 38px);
+}
+.commerceFanOnly .commerceHeroMedia.officialFanPreview { background: #e8e4da; aspect-ratio: auto; }
+.officialFanPreview img { width: 100%; height: auto; display: block; object-fit: contain; }
+.officialFanPreview figcaption {
+  font-size: 12px; letter-spacing: .02em; text-align: center; line-height: 1.45;
+  margin: 12px 0 0; max-width: 36em; color: #52605e;
+}
+.seoOfficialFan { min-height: 0; align-self: stretch; }
+@media (max-width: 760px) {
+  .commerceFanOnly .commerceHeroMedia.officialFanPreview, .seoOfficialFan {
+    min-height: 0; aspect-ratio: auto; order: -1; padding: 12px;
+  }
+}

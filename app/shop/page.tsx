@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight, Fan, Footprints, HeartHandshake, Package, Truck } from 'lucide-react';
 import MobileMenu from '../MobileMenu';
+import OfficialFanPreview from '../OfficialFanPreview';
 
 export const metadata: Metadata = {
   title: 'Chaos Fan Edition 001 | PlanetHike Shop',
@@ -33,7 +34,7 @@ export default function ShopPage() {
           </div>
           <small>Free walk registration and Fan launch interest are separate. Tick the optional Fan alert on the registration form. Sales are not open; price and delivery availability will be confirmed before orders are accepted.</small>
         </div>
-        <div className="commerceHeroMedia" role="img" aria-label="Colourful PlanetHike folding hand fan held by a participant" />
+        <OfficialFanPreview className="commerceHeroMedia" />
       </section>
 
       <section className="commerceProducts" id="fan">
@@ -49,7 +50,7 @@ export default function ShopPage() {
               <h3><span>Chaos Fan</span><span>Edition 001</span></h3>
               <strong>Target price €19.99 · final price pending</strong>
             </div>
-            <p>A real, colourful folding hand fan designed for the shared photo moment and to keep long after the walk. Not an entry ticket. No purchase required to participate.</p>
+            <p>One Day Many Soles. Different Together. The selected design features coral, yellow and teal on midnight, with a planned 21 cm natural bamboo frame and printed fabric. The Fan is not an entry ticket. No purchase required to participate.</p>
             <a className="commerceFanProductLink" href="/join#fan-updates">Join the Fan alert <ArrowRight size={17}/></a>
           </article>
           <div className="commerceFanOnlyStory">

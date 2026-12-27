@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import SeoLanding from '../../SeoLanding';
+import OfficialFanPreview from '../../OfficialFanPreview';
 
 export const metadata: Metadata = {
   title: 'Chaos Fan Edition 001 | PlanetHike',
@@ -11,8 +12,9 @@ export default function Page() {
   return <SeoLanding
     eyebrow="EDITION 001 / THE CHAOS WALK / SUNDAY, 17 OCTOBER 2027"
     title="The Chaos Fan"
-    intro="A colourful folding hand fan made to be carried, photographed, waved with a whole city and kept long after the 10,000 steps are done."
-    bullets={['Target price €19.99 — not final','A real folding hand fan — no tech','Year 1’s only PlanetHike collectible','The walk stays free']}
+    heroVisual={<OfficialFanPreview className="seoOfficialFan" />}
+    intro="One Day Many Soles. Different Together. Our official Edition 001 design is made to be carried, photographed, waved with a whole city and kept long after the 10,000 steps are done."
+    bullets={['Target price €19.99 — not final','Planned 21 cm bamboo and printed fabric','Year 1’s only PlanetHike collectible','The walk stays free']}
     sections={[
       {heading:'The shared icon',body:'Two different shoes are the visual code. The Chaos Fan is the one optional collectible for Edition 001: one recognisable object thousands of different-looking people can lift at the same moment.'},
       {heading:'Made for the photograph',body:'Open it during the walk, use it in Chaos Drops, lift it for the city-wide fan shot and keep Edition 001 afterwards.'},

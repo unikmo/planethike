@@ -16,6 +16,7 @@ type Props = {
   secondaryLabel?: string;
   secondaryHref?: string;
   children?: ReactNode;
+  heroVisual?: ReactNode;
 };
 
 function getVariant(title: string, eyebrow: string) {
@@ -27,7 +28,7 @@ function getVariant(title: string, eyebrow: string) {
   return 'event';
 }
 
-export default function SeoLanding({ eyebrow, title, intro, bullets = [], sections = [], faq = [], ctaLabel = 'Pre-register free', ctaHref = '/join', secondaryLabel = 'Explore The Chaos Walk', secondaryHref = '/the-chaos-walk', children }: Props) {
+export default function SeoLanding({ eyebrow, title, intro, bullets = [], sections = [], faq = [], ctaLabel = 'Pre-register free', ctaHref = '/join', secondaryLabel = 'Explore The Chaos Walk', secondaryHref = '/the-chaos-walk', children, heroVisual }: Props) {
   const variant = getVariant(title, eyebrow);
   const visualLabel = variant === 'business'
     ? 'ONE TEAM. 10,000 STEPS. ZERO BORING.'
@@ -55,9 +56,9 @@ export default function SeoLanding({ eyebrow, title, intro, bullets = [], sectio
           <p className="seoLead">{intro}</p>
           <div className="seoActions"><a className="seoPrimary" href={ctaHref}>{ctaLabel} <ArrowRight size={18}/></a><a className="seoSecondary" href={secondaryHref}>{secondaryLabel} <ArrowRight size={18}/></a></div>
         </div>
-        <div className="seoVisual" role="img" aria-label="Colourfully dressed PlanetHike participant wearing intentionally mismatched shoes">
+        {heroVisual ?? <div className="seoVisual" role="img" aria-label="Colourfully dressed PlanetHike participant wearing intentionally mismatched shoes">
           <div className="seoVisualCaption"><span>{variant.toUpperCase()}</span><strong>{visualLabel}</strong></div>
-        </div>
+        </div>}
       </section>
 
       {bullets.length > 0 && <section className="seoProof">{bullets.map((item) => <div key={item}><CheckCircle2 size={20}/><span>{item}</span></div>)}</section>}
