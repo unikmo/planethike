@@ -1,0 +1,57 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getCity, getPendingDraft, saveHostDraft } from '../../../../../lib/cities';
+import { hostSessionFromRequest } from '../../../../../lib/request-auth';
+import { isSafeSlug } from '../../../../../lib/sanitize';
+import { stageCityImage } from '../../../../../lib/uploads';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+async function fileBuffer(value: FormDataEntryValue | null) {
+  if (!value || typeof value === 'string') return null;
+  const file = value as File;
+  if (!file.size) return null;
+  return { name: file.name, buffer: Buffer.from(await file.arrayBuffer()) };
+}
+
+export async function GET(request: NextRequest, context: { params: Promise<{ slug: string }> }) {
+  const { slug } = await context.params;
+  if (!isSafeSlug(slug) || !getCity(slug) || !hostSessionFromRequest(request, slug)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  return NextResponse.json({ draft: getPendingDraft(slug), city: getCity(slug) });
+}
+
+export async function POST(request: NextRequest, context: { params: Promise<{ slug: string }> }) {
+  const { slug } = await context.params;
+  if (!isSafeSlug(slug) || !getCity(slug) || !hostSessionFromRequest(request, slug)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  try {
+    const form = await request.formData();
+    const uploads: { org_logo_staging?: string | null; photo1_staging?: string | null; photo2_staging?: string | null } = {};
+    const logo = await fileBuffer(form.get('org_logo'));
+    const photo1 = await fileBuffer(form.get('photo1'));
+    const photo2 = await fileBuffer(form.get('photo2'));
+    if (logo) uploads.org_logo_staging = await stageCityImage(slug, logo.name, logo.buffer);
+    if (photo1) uploads.photo1_staging = await stageCityImage(slug, photo1.name, photo1.buffer);
+    if (photo2) uploads.photo2_staging = await stageCityImage(slug, photo2.name, photo2.buffer);
+
+    const draft = saveHostDraft(slug, {
+      org_name: form.get('org_name'),
+      host_contact: form.get('host_contact'),
+      meeting_point: form.get('meeting_point'),
+      route_details: form.get('route_details'),
+      faq_meeting: form.get('faq_meeting'),
+      faq_route: form.get('faq_route'),
+      faq_shoes: form.get('faq_shoes'),
+      faq_weather: form.get('faq_weather'),
+      faq_donations: form.get('faq_donations'),
+      faq_registration: form.get('faq_registration'),
+    }, uploads);
+
+    return NextResponse.json({ ok: true, draft, live: false });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Could not save draft.' }, { status: 400 });
+  }
+}

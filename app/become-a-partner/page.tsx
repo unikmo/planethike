@@ -25,7 +25,7 @@ export default function BecomeAPartnerPage() {
       {q:'How do local donations reach the beneficiary?',a:'People donate directly to the local organisation chosen by the hosts; PlanetHike is not an intermediary. Shop contributions are a separate arrangement.'}
     ]}
     ctaLabel="Ask about partnership"
-    ctaHref="mailto:hello@planethike.org?subject=PlanetHike%20local%20partner%20enquiry"
+    ctaHref="/contact"
     secondaryLabel="Read the cause commitment"
     secondaryHref="/the-cause"
   />;

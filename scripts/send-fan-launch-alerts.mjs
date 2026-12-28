@@ -1,22 +1,18 @@
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import Database from 'better-sqlite3';
 import nodemailer from 'nodemailer';
 
 const send = process.argv.includes('--send');
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const dataDir = process.env.PLANETHIKE_DATA_DIR?.trim() || path.resolve(process.cwd(), 'data');
+const dbPath = path.join(dataDir, 'planethike.sqlite');
 const smtpUser = process.env.TITAN_SMTP_USER;
 const smtpPassword = process.env.TITAN_SMTP_PASSWORD;
 const smtpHost = process.env.TITAN_SMTP_HOST || 'smtp.titan.email';
 const orderUrl = process.env.FAN_ORDER_URL;
 const approved = process.env.FAN_LAUNCH_APPROVED === 'YES';
 
-assert.ok(url?.startsWith('https://') && key, 'Supabase admin credentials required');
-const base = url.replace(/\/$/, '');
-const headers = {
-  apikey: key,
-  Authorization: `Bearer ${key}`,
-  'Content-Type': 'application/json',
-};
+assert.ok(dbPath, 'PLANETHIKE_DATA_DIR SQLite database required');
 if (send) {
   assert.ok(approved, 'Explicit FAN_LAUNCH_APPROVED=YES required');
   assert.ok(smtpUser && smtpPassword, 'Titan SMTP mailbox credentials required');
@@ -28,53 +24,42 @@ if (send) {
   assert.ok(html.includes('Ordering is open'), 'Positive ordering-open page confirmation required');
 }
 
-let total=0, accepted=0, failed=0;
-for(let page=0;page<100;page++){
-  const response=await fetch(
-    `${base}/rest/v1/planethike_preregistrations?select=id,first_name,email&merchandise_interest=eq.true&fan_launch_notified_at=is.null&order=id.asc&limit=100&offset=${page*100}`,
-    {headers,cache:'no-store'}
-  );
-  assert.equal(response.status,200,'Supabase subscriber list failed');
-  const rows=await response.json();
-  if (!rows.length) break;
-  total+=rows.length;
-  if (!send) {
-    if (rows.length<100) break;
-    continue;
-  }
-  // Process from a stable snapshot: each accepted row is marked, so never use
-  // OFFSET while processing and removing rows from the pending subset.
-  for (const row of rows){
-    const safeName=String(row.first_name).replace(/[\r\n\x00-\x1f]/g,' ').trim();
-    try {
-      const smtp = nodemailer.createTransport({
-        host:smtpHost,port:465,secure:true,
-        auth:{user:smtpUser,pass:smtpPassword},
-        connectionTimeout:8000,greetingTimeout:8000,socketTimeout:12000
-      });
-      await smtp.sendMail({
-        from:{name:'PlanetHike',address:smtpUser},
-        to:row.email,
-        subject:'Chaos Fan Edition 001 ordering is open',
-        text:`Hi ${safeName},\n\nYou asked for a one-time alert when Chaos Fan Edition 001 ordering opened. Ordering is now open: ${orderUrl}\n\nThe Chaos Walk remains free, with no purchase required.\n\nPlanetHike\n`
-      });
-      const marked=await fetch(
-        `${base}/rest/v1/planethike_preregistrations?id=eq.${encodeURIComponent(row.id)}&fan_launch_notified_at=is.null`,
-        {
-          method:'PATCH',headers:{...headers,Prefer:'return=minimal'},
-          body:JSON.stringify({fan_launch_notified_at:new Date().toISOString()}),
-          signal:AbortSignal.timeout(15000)
-        }
-      );
-      if (!marked.ok) throw new Error(`Supabase acknowledgement HTTP ${marked.status}`);
-      accepted++;
-    } catch (error) {
-      failed++;
-      console.error('Fan launch alert failed for registration id',row.id,String(error));
-    }
-  }
-  // stop after one page in send mode; run again to process next 100 pending rows.
-  break;
+const db = new Database(dbPath, { fileMustExist: true });
+const pending = db.prepare(`
+  SELECT id, first_name, email FROM preregistrations
+  WHERE merchandise_interest = 1 AND fan_launch_notified_at IS NULL
+  ORDER BY id ASC LIMIT 100
+`).all();
+
+let accepted=0, failed=0;
+if (!send) {
+  console.log(JSON.stringify({mode:'DRY_RUN',pendingConsidered:pending.length,accepted,failed}));
+  process.exit(0);
 }
-console.log(JSON.stringify({mode:send?'SEND':'DRY_RUN',pendingConsidered:total,accepted,failed}));
+
+for (const row of pending){
+  const safeName=String(row.first_name).replace(/[\r\n\x00-\x1f]/g,' ').trim();
+  try {
+    const smtp = nodemailer.createTransport({
+      host:smtpHost,port:465,secure:true,
+      auth:{user:smtpUser,pass:smtpPassword},
+      connectionTimeout:8000,greetingTimeout:8000,socketTimeout:12000
+    });
+    await smtp.sendMail({
+      from:{name:'PlanetHike',address:smtpUser},
+      to:row.email,
+      subject:'Chaos Fan Edition 001 ordering is open',
+      text:`Hi ${safeName},\n\nYou asked for a one-time alert when Chaos Fan Edition 001 ordering opened. Ordering is now open: ${orderUrl}\n\nThe Chaos Walk remains free, with no purchase required.\n\nPlanetHike\n`
+    });
+    const marked = db.prepare(`
+      UPDATE preregistrations SET fan_launch_notified_at = ? WHERE id = ? AND fan_launch_notified_at IS NULL
+    `).run(new Date().toISOString(), row.id);
+    if (!marked.changes) throw new Error('SQLite acknowledgement failed');
+    accepted++;
+  } catch (error) {
+    failed++;
+    console.error('Fan launch alert failed for registration id',row.id,String(error));
+  }
+}
+console.log(JSON.stringify({mode:'SEND',pendingConsidered:pending.length,accepted,failed}));
 if(failed) process.exitCode=1;

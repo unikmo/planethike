@@ -25,12 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --no-audit --no-fund
       - name: Dispatch only after explicit approval
         env:
           ACTION: ${{ inputs.action }}
           CONFIRMATION: ${{ inputs.confirmation }}
-          SUPABASE_URL: ${{ secrets.PLANETHIKE_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.PLANETHIKE_SUPABASE_SERVICE_ROLE_KEY }}
+          PLANETHIKE_DATA_DIR: ${{ vars.PLANETHIKE_DATA_DIR }}
           TITAN_SMTP_USER: ${{ secrets.PLANETHIKE_TITAN_SMTP_USER }}
           TITAN_SMTP_PASSWORD: ${{ secrets.PLANETHIKE_TITAN_SMTP_PASSWORD }}
           TITAN_SMTP_HOST: ${{ vars.PLANETHIKE_TITAN_SMTP_HOST }}

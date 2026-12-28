@@ -13,7 +13,16 @@ import LegacyJoinRedirect from './LegacyJoinRedirect';
 import homeJoin from './HomeJoinBanner.module.css';
 import ShoeChallenge from './ShoeChallenge';
 
-const cityNames = ['Berlin', 'London', 'Paris', 'Málaga', 'New York', 'Cape Town', 'Sydney', 'Dubai'];
+const cityLinks = [
+  { name: 'Berlin', slug: 'berlin' },
+  { name: 'London', slug: 'london' },
+  { name: 'Paris', slug: 'paris' },
+  { name: 'Málaga', slug: 'malaga' },
+  { name: 'New York', slug: 'new-york' },
+  { name: 'Cape Town', slug: 'cape-town' },
+  { name: 'Sydney', slug: 'sydney' },
+  { name: 'Dubai', slug: 'dubai' },
+];
 
 export default function Home() {
   return (
@@ -132,7 +141,7 @@ export default function Home() {
           <p>These locations are examples of participant interest, not confirmed events. A city becomes confirmed only after local leadership and operating readiness are in place.</p>
         </div>
         <div className="luxCityNames" aria-label="Example interest locations">
-          {cityNames.map((city) => <span key={city}>{city}</span>)}
+          {cityLinks.map((city) => <a className="luxCityLink" key={city.slug} href={`/cities/${city.slug}`}>{city.name}</a>)}
           <a href="/join">Your city? <ArrowRight size={18}/></a>
         </div>
       </section>

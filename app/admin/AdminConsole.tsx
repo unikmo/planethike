@@ -1,0 +1,180 @@
+'use client';
+
+import { FormEvent, useMemo, useState } from 'react';
+import styles from './admin.module.css';
+
+type City = {
+  slug: string;
+  name: string;
+  country: string;
+  country_code: string;
+  status: 'interest_open' | 'confirmed';
+  cleft_partner_name: string | null;
+  cleft_donation_url: string | null;
+};
+
+type Draft = {
+  id: number;
+  city_slug: string;
+  city_name: string;
+  org_name: string | null;
+  host_contact: string | null;
+  meeting_point: string | null;
+  route_details: string | null;
+  submitted_at: string;
+};
+
+export default function AdminConsole({ cities, drafts }: { cities: City[]; drafts: Draft[] }) {
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [issued, setIssued] = useState<{ slug: string; token: string; magic_link: string } | null>(null);
+  const cityMap = useMemo(() => cities, [cities]);
+
+  async function send(url: string, method: string, body?: unknown) {
+    setError('');
+    setMessage('');
+    const response = await fetch(url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: 'include',
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Request failed.');
+    return data;
+  }
+
+  async function createCity(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    try {
+      await send('/api/admin/cities', 'POST', Object.fromEntries(form.entries()));
+      setMessage('City created.');
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not create city.');
+    }
+  }
+
+  async function updateCity(slug: string, payload: Record<string, unknown>) {
+    try {
+      await send(`/api/admin/cities/${slug}`, 'PATCH', payload);
+      setMessage(`Updated ${slug}.`);
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update city.');
+    }
+  }
+
+  async function issueToken(slug: string) {
+    try {
+      const data = await send(`/api/admin/cities/${slug}/token`, 'POST');
+      setIssued({ slug, token: data.token, magic_link: data.magic_link });
+      setMessage('Magic link issued. Copy it now; the raw token is not stored.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not issue token.');
+    }
+  }
+
+  async function revokeToken(slug: string) {
+    try {
+      await send(`/api/admin/cities/${slug}/token`, 'DELETE');
+      setIssued(null);
+      setMessage(`Revoked host access for ${slug}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not revoke token.');
+    }
+  }
+
+  async function review(id: number, action: 'approve' | 'reject') {
+    try {
+      await send(`/api/admin/drafts/${id}/${action}`, 'POST', action === 'reject' ? { note: 'Rejected by admin' } : undefined);
+      setMessage(`Draft ${action}d.`);
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not review draft.');
+    }
+  }
+
+  return (
+    <div className={styles.grid}>
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      {message && <p className={styles.ok} role="status">{message}</p>}
+      {issued && (
+        <section className={styles.card}>
+          <h2>New host magic link for {issued.slug}</h2>
+          <p className={styles.muted}>Shown once. Store only the SHA-256 hash remains in the database.</p>
+          <p className={styles.token}>{issued.magic_link}</p>
+        </section>
+      )}
+
+      <section className={styles.card}>
+        <h2>Create city page</h2>
+        <form className={styles.form} onSubmit={createCity}>
+          <div className={styles.row}>
+            <label>Slug<input name="slug" required placeholder="hamburg" /></label>
+            <label>City name<input name="name" required placeholder="Hamburg" /></label>
+            <label>Country code<input name="country_code" required maxLength={2} placeholder="DE" /></label>
+            <label>Country<input name="country" required placeholder="Germany" /></label>
+          </div>
+          <button type="submit">Create /cities/&lt;slug&gt;</button>
+        </form>
+      </section>
+
+      <section className={styles.card}>
+        <h2>Pending host drafts</h2>
+        {drafts.length === 0 ? <p>No pending drafts.</p> : drafts.map((draft) => (
+          <article className={styles.city} key={draft.id}>
+            <strong>{draft.city_name}</strong> · {draft.submitted_at}
+            <p>{draft.org_name || 'No organisation name yet'}</p>
+            <p className={styles.muted}>{draft.meeting_point || 'No meeting point'} · {draft.route_details || 'No route details'}</p>
+            <div className={styles.actions}>
+              <button type="button" onClick={() => review(draft.id, 'approve')}>Approve and publish</button>
+              <button type="button" className={styles.secondary} onClick={() => review(draft.id, 'reject')}>Reject</button>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className={styles.card}>
+        <h2>Cities</h2>
+        {cityMap.map((city) => (
+          <article className={styles.city} key={city.slug}>
+            <div><strong>{city.name}</strong> · /cities/{city.slug}</div>
+            <p className={styles.badge}>{city.status === 'confirmed' ? 'Confirmed — 17 Oct 2027' : 'Interest Open'}</p>
+            <form className={styles.form} onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              updateCity(city.slug, {
+                status: form.get('status'),
+                cleft_partner_name: form.get('cleft_partner_name'),
+                cleft_donation_url: form.get('cleft_donation_url'),
+              });
+            }}>
+              <div className={styles.row}>
+                <label>Status
+                  <select name="status" defaultValue={city.status}>
+                    <option value="interest_open">Interest Open</option>
+                    <option value="confirmed">Confirmed — 17 Oct 2027</option>
+                  </select>
+                </label>
+                <label>Cleft awareness partner
+                  <input name="cleft_partner_name" defaultValue={city.cleft_partner_name ?? ''} />
+                </label>
+                <label>Direct donation URL
+                  <input name="cleft_donation_url" defaultValue={city.cleft_donation_url ?? ''} placeholder="https://" />
+                </label>
+              </div>
+              <div className={styles.actions}>
+                <button type="submit">Save admin fields</button>
+                <button type="button" className={styles.secondary} onClick={() => issueToken(city.slug)}>Issue host magic link</button>
+                <button type="button" className={styles.secondary} onClick={() => revokeToken(city.slug)}>Revoke host tokens</button>
+                <a href={`/cities/${city.slug}`}>View public page</a>
+              </div>
+            </form>
+          </article>
+        ))}
+      </section>
+    </div>
+  );
+}

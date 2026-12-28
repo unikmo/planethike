@@ -15,7 +15,6 @@ export default function AboutPage() {
     name: 'PlanetHike',
     legalName: 'PlanetHike OÜ',
     url: 'https://planethike.org',
-    email: 'hello@planethike.org',
     identifier: '17233027',
     address: {
       '@type': 'PostalAddress',
