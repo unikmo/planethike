@@ -221,8 +221,9 @@ body {
 .luxCitiesIntro > p:last-child { max-width: 680px; margin: 28px 0 70px; color: #67676a; font-size: 18px; line-height: 1.55; }
 .luxCityNames { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; border-top: 1px solid var(--lux-line); padding-top: 38px; }
 .luxCityNames span, .luxCityNames a { font-size: clamp(42px, 6.2vw, 94px); line-height: 1; letter-spacing: -.055em; color: var(--lux-ink); }
-.luxCityNames span:nth-child(even) { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; }
-.luxCityNames a { display: inline-flex; align-items: center; gap: 10px; color: #777; }
+.luxCityNames span:nth-child(even), .luxCityNames a.luxCityLink:nth-child(even) { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; }
+.luxCityNames a.luxCityLink { color: var(--lux-ink); }
+.luxCityNames a:not(.luxCityLink) { display: inline-flex; align-items: center; gap: 10px; color: #777; }
 
 .luxLead {
   width: min(1400px, calc(100% - 48px));

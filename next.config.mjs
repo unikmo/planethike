@@ -1,30 +1,41 @@
 /** @type {import('next').NextConfig} */
+const noIndexHeaders = [
+  { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+];
+
 const nextConfig = {
+  serverExternalPackages: ['better-sqlite3', 'sharp'],
   async headers() {
-    return [{
-      source: '/:path*',
-      headers: [
-        { key: 'X-Content-Type-Options', value: 'nosniff' },
-        { key: 'X-Frame-Options', value: 'DENY' },
-        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-        { key: 'Content-Security-Policy', value: [
-          "default-src 'self'",
-          "base-uri 'self'",
-          "object-src 'none'",
-          "frame-ancestors 'none'",
-          "form-action 'self'",
-          "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
-          "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data: blob: https:",
-          "font-src 'self' data: https:",
-          "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com",
-        ].join('; ') },
-      ],
-    }];
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'Content-Security-Policy', value: [
+            "default-src 'self'",
+            "base-uri 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'none'",
+            "form-action 'self'",
+            "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data: blob: https:",
+            "font-src 'self' data: https:",
+            "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com",
+          ].join('; ') },
+        ],
+      },
+      { source: '/admin', headers: noIndexHeaders },
+      { source: '/admin/:path*', headers: noIndexHeaders },
+      { source: '/host/:path*', headers: noIndexHeaders },
+    ];
   },
   async redirects() {
     return [
+      { source: '/chaos-fan', destination: '/shop/chaos-fan', permanent: true },
       { source: '/visuals/community.webp', destination: '/visuals/community-mismatched.webp', permanent: true },
       { source: '/visuals/mismatched-shoes.webp', destination: '/visuals/chaos-crosswalk.webp', permanent: true },
       { source: '/visuals/chaos-fan-editorial.webp', destination: '/visuals/chaos-stairwell.webp', permanent: true },

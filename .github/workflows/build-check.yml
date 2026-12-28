@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'wbp/**'
+      - 'cursor/**'
   pull_request:
     branches:
       - main
@@ -27,5 +28,9 @@ jobs:
 
       - name: Volunteer privacy tests
         run: node --experimental-strip-types --test tests/volunteer-privacy.test.mjs
+      - name: Host Europe unit tests
+        run: node --import tsx --test tests/host-europe.test.mjs tests/registration-email.test.mjs
+      - name: Typecheck
+        run: npx tsc --noEmit
       - name: Build
         run: npm run build

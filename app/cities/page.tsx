@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import SeoLanding from '../SeoLanding';
+import { listPublishedCities } from '../../lib/cities';
 import CityDirectory from './CityDirectory';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 export const metadata: Metadata = {
   title: 'The Chaos Walk in Your City | PlanetHike',
@@ -9,6 +13,14 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  const featuredCities = listPublishedCities().map((city) => ({
+    slug: city.slug,
+    name: city.name,
+    country: city.country,
+    country_code: city.country_code,
+    status: city.status,
+  }));
+
   return <SeoLanding
     eyebrow="YOUR CITY / SUNDAY, 17 OCTOBER 2027"
     title="Bring the chaos to your city"
@@ -25,7 +37,6 @@ export default function Page() {
     secondaryLabel="Host or co-host my city"
     secondaryHref="/become-a-partner"
   >
-    <CityDirectory />
+    <CityDirectory featuredCities={featuredCities} />
   </SeoLanding>;
 }
-

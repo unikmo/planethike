@@ -1,4 +1,8 @@
 import type { MetadataRoute } from 'next';
+import { listPublishedCities } from '../lib/cities';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 const core = [
   '',
@@ -39,10 +43,10 @@ const guides = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [...core, ...guides].map((path) => ({
+  const cities = listPublishedCities().map((city) => `/cities/${city.slug}`);
+  return [...core, ...guides, ...cities].map((path) => ({
     url: `https://planethike.org${path}`,
     changeFrequency: path.startsWith('/guides/') ? 'monthly' : 'weekly',
-    priority: path === '' ? 1 : path === '/guides' ? 0.8 : path.startsWith('/guides/') ? 0.7 : 0.85,
+    priority: path === '' ? 1 : path.startsWith('/cities/') ? 0.9 : path === '/guides' ? 0.8 : path.startsWith('/guides/') ? 0.7 : 0.85,
   }));
 }
-

@@ -12,11 +12,15 @@ function citySearchKey(value: string) {
   return value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en');
 }
 
-export default function PreregisterForm() {
+export default function PreregisterForm({
+  lockedCity,
+}: {
+  lockedCity?: { slug: string; name: string; countryCode: string };
+} = {}) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
-  const [countryCode, setCountryCode] = useState('');
-  const [citySelection, setCitySelection] = useState('');
+  const [countryCode, setCountryCode] = useState(lockedCity?.countryCode ?? '');
+  const [citySelection, setCitySelection] = useState(lockedCity?.name ?? '');
   const [cityQuery, setCityQuery] = useState('');
   const [submittedInterest, setSubmittedInterest] = useState('walker');
   const [fanAlertRequested, setFanAlertRequested] = useState(false);
@@ -52,7 +56,12 @@ export default function PreregisterForm() {
     setMessage('');
 
     const form = new FormData(formElement);
-    const payload = Object.fromEntries(form.entries());
+    const payload = Object.fromEntries(form.entries()) as Record<string, FormDataEntryValue>;
+    if (lockedCity) {
+      payload.city_slug = lockedCity.slug;
+      payload.country_code = lockedCity.countryCode;
+      payload.city = lockedCity.name;
+    }
     const interest = String(payload.interest || 'walker');
     const fanAlert = payload.merchandise_interest === 'on';
 
@@ -77,8 +86,8 @@ export default function PreregisterForm() {
         merchandise_interest: fanAlert,
       });
       formElement.reset();
-      setCountryCode('');
-      setCitySelection('');
+      setCountryCode(lockedCity?.countryCode ?? '');
+      setCitySelection(lockedCity?.name ?? '');
       setCityQuery('');
     } catch (error) {
       setStatus('error');
@@ -115,6 +124,21 @@ export default function PreregisterForm() {
         </label>
       </div>
 
+      {lockedCity ? (
+        <div className={styles.row}>
+          <label>
+            <span>Country</span>
+            <input value={selectedCountry?.name ?? lockedCity.countryCode} readOnly />
+            <input type="hidden" name="country_code" value={lockedCity.countryCode} />
+          </label>
+          <label>
+            <span>Your city</span>
+            <input value={lockedCity.name} readOnly />
+            <input type="hidden" name="city" value={lockedCity.name} />
+            <input type="hidden" name="city_slug" value={lockedCity.slug} />
+          </label>
+        </div>
+      ) : (
       <div className={styles.row}>
         <label>
           <span>Country</span>
@@ -167,6 +191,7 @@ export default function PreregisterForm() {
           )}
         </div>
       </div>
+      )}
 
       {citySelection === OTHER_CITY && (
         <label>

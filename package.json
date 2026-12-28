@@ -7,22 +7,28 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/registration-email.test.mjs tests/volunteer-privacy.test.mjs tests/host-europe.test.mjs",
     "test:email": "node --experimental-strip-types --test tests/registration-email.test.mjs",
     "audit:production": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "lucide-react": "^0.468.0",
     "next": "15.5.29",
+    "nodemailer": "10.6.1",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "lucide-react": "^0.468.0",
-    "nodemailer": "10.6.1"
+    "sharp": "0.35.5"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.10.2",
+    "@types/nodemailer": "^7.0.0",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.2",
-    "typescript": "^5.7.2",
-    "@types/nodemailer": "^7.0.0"
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.2"
   },
   "overrides": {
     "postcss": "8.5.33",
