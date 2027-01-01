@@ -69,8 +69,8 @@ export default function CityPageView({
                 {city.orgLogoPath && (
                   <img className={styles.cohostLogo} src={city.orgLogoPath} alt="Co-host logo" />
                 )}
-                <p className={styles.cohostName}>Organized locally</p>
-                <p className={styles.cohostContact}>WhatsApp community contact</p>
+                <p className={styles.cohostName}>Organized by Wakapipo</p>
+                <p className={styles.cohostContact}>Local WhatsApp community contact</p>
               </aside>
             )}
           </div>
