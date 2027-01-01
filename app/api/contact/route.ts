@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { mailConfigured, sendMail } from '../../../lib/mail';
+import { mailConfigured, sendMailInBackground } from '../../../lib/mail';
 
 export const runtime = 'nodejs';
 
@@ -35,21 +35,13 @@ export async function POST(request: NextRequest) {
       return reply('Your message could not be sent. Please try again.', 502);
     }
 
-    try {
-      await sendMail({
-        to,
-        replyTo: email,
-        subject: volunteer ? 'PlanetHike volunteer application' : 'PlanetHike contact form enquiry',
-        text: `From: ${name}\nEmail: ${email}\n\n${message}`,
-      });
-      return NextResponse.json({ ok: true });
-    } catch (error: unknown) {
-      const smtpError = error as { code?: unknown; responseCode?: unknown };
-      const code = typeof smtpError?.code === 'string' && /^[A-Z_]{2,25}$/.test(smtpError.code) ? smtpError.code : 'UNKNOWN';
-      const responseCode = typeof smtpError?.responseCode === 'number' ? smtpError.responseCode : 0;
-      console.error(JSON.stringify({ event: 'contact_mail_failed', code, responseCode }));
-      return reply('Your message could not be sent. Please try again.', 502);
-    }
+    sendMailInBackground({
+      to,
+      replyTo: email,
+      subject: volunteer ? 'PlanetHike volunteer application' : 'PlanetHike contact form enquiry',
+      text: `From: ${name}\nEmail: ${email}\n\n${message}`,
+    }, 'contact');
+    return NextResponse.json({ ok: true });
   } catch {
     return reply('Invalid request.', 400);
   }

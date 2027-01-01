@@ -23,6 +23,9 @@ SMTP_SECURE=true
 SMTP_USER=...
 SMTP_PASSWORD=...
 MAIL_FROM=PlanetHike <noreply@planethike.org>
+SMTP_FALLBACK_HOST=
+SMTP_FALLBACK_PORT=587
+SMTP_FALLBACK_SECURE=false
 CONTACT_TO_EMAIL=...
 NEXT_PUBLIC_GA_MEASUREMENT_ID=
 DKIM_DOMAIN=planethike.org
@@ -33,6 +36,26 @@ DKIM_PRIVATE_KEY_PATH=/home/USER/planethike-data/dkim/ph2027.private
 `ADMIN_USER` and `ADMIN_PASSWORD` must be set. `/admin` fails closed if either is missing.
 
 Optional mail transports: set `MAIL_TRANSPORT=resend` with `RESEND_API_KEY`, or `MAIL_TRANSPORT=mailgun` with `MAILGUN_API_KEY` and `MAILGUN_DOMAIN`. Default is SMTP through the Host Europe cPanel mailbox.
+
+Every outbound message is written to the SQLite `mail_outbox` table first, then delivery is attempted without blocking the HTTP response. All SMTP sends share one in-process queue, so this app opens at most one SMTP connection at a time. Each connection is closed after use. The verification email and admin alert for the same registration therefore go out sequentially.
+
+Host Europe's mail server can return plaintext `421 Too many concurrent SMTP connections from this IP address` when the shared VPS IP opens overlapping sessions. On port 465 that often appears as TLS `wrong version number`. Those 421 replies and connection failures (`ESOCKET`, `ECONNRESET`, `ETIMEDOUT`) are retryable. The mailer retries in-process with jittered waits of about 2s, 5s, 10s, 20s, and 30s, then hands the row to the persistent outbox schedule of 2m, 10m, 30m, and 2h. The Node process starts one in-process worker that ticks every 20s and sends due rows.
+
+After that in-process backoff, optional fallback SMTP can be used:
+
+- `SMTP_FALLBACK_HOST` — defaults to `SMTP_HOST` when empty
+- `SMTP_FALLBACK_PORT=587`
+- `SMTP_FALLBACK_SECURE=false` — STARTTLS; the mailer sets `requireTLS` when secure is false
+
+Fallback is not used on alternating attempts. DKIM signing stays the same on both endpoints.
+
+Flush due outbox rows manually or from cron:
+
+```
+node --import tsx scripts/flush-mail-outbox.mjs
+```
+
+`/admin` shows pending and failed outbox counts, plus the last 10 failures with kind and error code only.
 
 ### SPF and DKIM for `noreply@planethike.org`
 

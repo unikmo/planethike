@@ -1,5 +1,6 @@
 import { listPendingBeneficiaries } from '../../lib/beneficiaries';
 import { listAllCities, listPendingDrafts } from '../../lib/cities';
+import { getMailOutboxSummary } from '../../lib/mail-outbox';
 import {
   countVerifiedCityLeads,
   countVerifiedPreregistrations,
@@ -18,6 +19,7 @@ export default function AdminPage() {
   const beneficiaries = listPendingBeneficiaries();
   const preregistrations = listVerifiedPreregistrations();
   const cityLeads = listVerifiedCityLeads();
+  const mailOutbox = getMailOutboxSummary();
   return (
     <main className={styles.page}>
       <p>PLANETHIKE SUPER ADMIN</p>
@@ -31,6 +33,7 @@ export default function AdminPage() {
         verifiedCityLeadCount={countVerifiedCityLeads()}
         preregistrations={preregistrations}
         cityLeads={cityLeads}
+        mailOutbox={mailOutbox}
       />
     </main>
   );

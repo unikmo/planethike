@@ -73,7 +73,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ sl
         { label: 'Route', value: draft?.route_details || '' },
       ],
       actionTaken: 'Draft pending admin approval',
-    });
+    }, 'host_alert');
 
     return NextResponse.json({ ok: true, draft, live: false });
   } catch (error) {

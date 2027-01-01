@@ -53,6 +53,12 @@ type VerifiedCityLead = {
   email_verified_at: string;
 };
 
+type MailOutboxSummary = {
+  pending: number;
+  failed: number;
+  failures: Array<{ kind: string; code: string }>;
+};
+
 export default function AdminConsole({
   cities,
   drafts,
@@ -61,6 +67,7 @@ export default function AdminConsole({
   verifiedCityLeadCount,
   preregistrations,
   cityLeads,
+  mailOutbox,
 }: {
   cities: City[];
   drafts: Draft[];
@@ -69,6 +76,7 @@ export default function AdminConsole({
   verifiedCityLeadCount: number;
   preregistrations: VerifiedPreregistration[];
   cityLeads: VerifiedCityLead[];
+  mailOutbox: MailOutboxSummary;
 }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -162,6 +170,17 @@ export default function AdminConsole({
           <p className={styles.token}>{issued.magic_link}</p>
         </section>
       )}
+
+      <section className={styles.card}>
+        <h2>Mail outbox</h2>
+        <p>Pending: {mailOutbox.pending} · Failed: {mailOutbox.failed}</p>
+        <p className={styles.muted}>Failed rows exhausted delivery attempts. Recent failures show kind and error code only.</p>
+        {mailOutbox.failures.length === 0 ? <p>No recent mail failures.</p> : mailOutbox.failures.map((row, index) => (
+          <article className={styles.city} key={`${row.kind}-${row.code}-${index}`}>
+            <strong>{row.kind}</strong> · {row.code}
+          </article>
+        ))}
+      </section>
 
       <section className={styles.card}>
         <h2>Create city page</h2>
