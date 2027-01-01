@@ -62,7 +62,7 @@ export function buildAdminAlert(input: AdminAlertInput) {
   return { subject, text: textLines.join('\n'), html, to: process.env.ADMIN_NOTIFY_EMAIL?.trim() || '' };
 }
 
-export function queueAdminAlert(input: AdminAlertInput) {
+export function queueAdminAlert(input: AdminAlertInput, kind = 'admin_alert') {
   const alert = buildAdminAlert(input);
   if (!alert.to) {
     console.error(JSON.stringify({ event: 'admin_notify_email_missing', eventType: sanitizeMailField(input.eventType, 80) }));
@@ -73,5 +73,5 @@ export function queueAdminAlert(input: AdminAlertInput) {
     subject: alert.subject,
     text: alert.text,
     html: alert.html,
-  }, 'admin_alert');
+  }, kind);
 }

@@ -35,8 +35,12 @@ test.after(() => {
 test('schema seeds the eight launch cities and required tables', () => {
   const db = getDb();
   const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type='table'`).all().map((row) => row.name);
-  for (const name of ['cities', 'city_drafts', 'host_tokens', 'host_sessions', 'preregistrations', 'city_lead_applications', 'city_beneficiaries']) {
+  for (const name of ['cities', 'city_drafts', 'host_tokens', 'host_sessions', 'preregistrations', 'city_lead_applications', 'city_beneficiaries', 'mail_outbox']) {
     assert.ok(tables.includes(name), name);
+  }
+  const outboxColumns = db.prepare(`PRAGMA table_info(mail_outbox)`).all().map((row) => row.name);
+  for (const name of ['id', 'kind', 'to', 'subject', 'text', 'html', 'attempts', 'next_attempt_at', 'last_error', 'sent_at', 'created_at']) {
+    assert.ok(outboxColumns.includes(name), name);
   }
   const cityColumns = db.prepare(`PRAGMA table_info(cities)`).all().map((row) => row.name);
   assert.ok(cityColumns.includes('whatsapp_url'));

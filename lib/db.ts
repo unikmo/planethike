@@ -68,10 +68,33 @@ function migrateHostScope(db: Database.Database) {
   `);
 }
 
+function migrateMailOutbox(db: Database.Database) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS mail_outbox (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      kind TEXT NOT NULL,
+      "to" TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      text TEXT NOT NULL,
+      html TEXT,
+      reply_to TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      next_attempt_at TEXT NOT NULL,
+      last_error TEXT,
+      sent_at TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS mail_outbox_due_idx
+      ON mail_outbox (sent_at, next_attempt_at, attempts);
+  `);
+  ensureColumn(db, 'mail_outbox', 'reply_to', 'TEXT');
+}
+
 function migrate(db: Database.Database) {
   db.exec(SCHEMA_SQL);
   migrateVerification(db);
   migrateHostScope(db);
+  migrateMailOutbox(db);
   const insert = db.prepare(`
     INSERT OR IGNORE INTO cities (
       slug, name, country_code, country, status, published, created_at, updated_at

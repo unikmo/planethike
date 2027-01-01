@@ -43,7 +43,7 @@ jobs:
               exit 1
             fi
             export FAN_LAUNCH_APPROVED=YES
-            node scripts/send-fan-launch-alerts.mjs --send
+            node --import tsx scripts/send-fan-launch-alerts.mjs --send
           else
-            node scripts/send-fan-launch-alerts.mjs
+            node --import tsx scripts/send-fan-launch-alerts.mjs
           fi

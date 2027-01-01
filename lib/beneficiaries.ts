@@ -95,7 +95,7 @@ export function submitHostBeneficiary(slug: string, input: {
       { label: 'Donation URL', value: fields.donation_url },
     ],
     actionTaken: 'Pending PlanetHike Verification',
-  });
+  }, 'beneficiary_alert');
 
   return getCityBeneficiary(slug);
 }

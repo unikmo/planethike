@@ -1,24 +1,20 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import nodemailer from 'nodemailer';
+import { closeDb } from '../lib/db.ts';
+import { enqueueAndAttempt, flushDueMailOutbox } from '../lib/mail-outbox.ts';
+import { mailConfigured } from '../lib/mail.ts';
 
 const send = process.argv.includes('--send');
 const dataDir = process.env.PLANETHIKE_DATA_DIR?.trim() || path.resolve(process.cwd(), 'data');
 const dbPath = path.join(dataDir, 'planethike.sqlite');
-const smtpUser = process.env.SMTP_USER || process.env.TITAN_SMTP_USER;
-const smtpPassword = process.env.SMTP_PASSWORD || process.env.TITAN_SMTP_PASSWORD;
-const smtpHost = process.env.SMTP_HOST || process.env.TITAN_SMTP_HOST || 'mail.planethike.org';
-const smtpPort = Number(process.env.SMTP_PORT || 465);
-const smtpSecure = process.env.SMTP_SECURE ? !['0', 'false', 'no', 'off'].includes(String(process.env.SMTP_SECURE).toLowerCase()) : true;
-const mailFrom = process.env.MAIL_FROM || 'PlanetHike <noreply@planethike.org>';
 const orderUrl = process.env.FAN_ORDER_URL;
 const approved = process.env.FAN_LAUNCH_APPROVED === 'YES';
 
 assert.ok(dbPath, 'PLANETHIKE_DATA_DIR SQLite database required');
 if (send) {
   assert.ok(approved, 'Explicit FAN_LAUNCH_APPROVED=YES required');
-  assert.ok(smtpUser && smtpPassword, 'SMTP mailbox credentials required');
+  assert.ok(mailConfigured(), 'SMTP mailbox credentials required');
   assert.ok(orderUrl?.startsWith('https://planethike.org/'), 'Only PlanetHike ordering URL allowed');
   const shop = await fetch('https://planethike.org/shop', {cache:'no-store'});
   assert.equal(shop.status, 200, 'Live shop must be available');
@@ -35,6 +31,7 @@ const pending = db.prepare(`
   WHERE merchandise_interest = 1 AND fan_launch_notified_at IS NULL AND email_verified_at IS NOT NULL
   ORDER BY id ASC LIMIT 100
 `).all();
+db.close();
 
 let accepted=0, failed=0;
 if (!send) {
@@ -45,26 +42,23 @@ if (!send) {
 for (const row of pending){
   const safeName=String(row.first_name).replace(/[\r\n\x00-\x1f]/g,' ').trim();
   try {
-    const smtp = nodemailer.createTransport({
-      host:smtpHost,port:smtpPort,secure:smtpSecure,
-      auth:{user:smtpUser,pass:smtpPassword},
-      connectionTimeout:8000,greetingTimeout:8000,socketTimeout:12000
-    });
-    await smtp.sendMail({
-      from:mailFrom,
-      to:row.email,
-      subject:'Chaos Fan Edition 001 ordering is open',
-      text:`Hi ${safeName},\n\nYou asked for a one-time alert when Chaos Fan Edition 001 ordering opened. Ordering is now open: ${orderUrl}\n\nThe Chaos Walk remains free, with no purchase required.\n\nPlanetHike\n`
-    });
-    const marked = db.prepare(`
+    await enqueueAndAttempt({
+      to: row.email,
+      subject: 'Chaos Fan Edition 001 ordering is open',
+      text: `Hi ${safeName},\n\nYou asked for a one-time alert when Chaos Fan Edition 001 ordering opened. Ordering is now open: ${orderUrl}\n\nThe Chaos Walk remains free, with no purchase required.\n\nPlanetHike\n`,
+    }, 'fan_launch');
+    const marked = (await import('../lib/db.ts')).getDb().prepare(`
       UPDATE preregistrations SET fan_launch_notified_at = ? WHERE id = ? AND fan_launch_notified_at IS NULL
     `).run(new Date().toISOString(), row.id);
     if (!marked.changes) throw new Error('SQLite acknowledgement failed');
     accepted++;
   } catch (error) {
     failed++;
-    console.error('Fan launch alert failed for registration id',row.id,String(error));
+    const code = error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' ? error.code : 'UNKNOWN';
+    console.error(JSON.stringify({ event: 'fan_launch_enqueue_failed', id: row.id, code }));
   }
 }
+await flushDueMailOutbox(100);
 console.log(JSON.stringify({mode:'SEND',pendingConsidered:pending.length,accepted,failed}));
+closeDb();
 if(failed) process.exitCode=1;
