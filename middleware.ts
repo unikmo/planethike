@@ -15,6 +15,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/api/admin' || pathname.startsWith('/api/admin/');
   const isHost = pathname === '/host' || pathname.startsWith('/host/');
+  const isHostManage = pathname === '/city-leads/manage';
   const isVerify = pathname === '/verify' || pathname.startsWith('/verify/');
 
   if (isAdmin) {
@@ -30,10 +31,10 @@ export function middleware(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-  if (isAdmin || isHost || isVerify) response.headers.set('X-Robots-Tag', NOINDEX);
+  if (isAdmin || isHost || isHostManage || isVerify) response.headers.set('X-Robots-Tag', NOINDEX);
   return response;
 }
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*', '/api/admin', '/api/admin/:path*', '/host', '/host/:path*', '/verify', '/verify/:path*'],
+  matcher: ['/admin', '/admin/:path*', '/api/admin', '/api/admin/:path*', '/host', '/host/:path*', '/city-leads/manage', '/verify', '/verify/:path*'],
 };

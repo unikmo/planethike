@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/registration-email.test.mjs tests/volunteer-privacy.test.mjs tests/host-europe.test.mjs tests/email-standard.test.mjs",
+    "test": "node --import tsx --test tests/registration-email.test.mjs tests/volunteer-privacy.test.mjs tests/host-europe.test.mjs tests/email-standard.test.mjs tests/city-host.test.mjs tests/mail-retry.test.mjs",
     "test:email": "node --import tsx --test tests/registration-email.test.mjs tests/email-standard.test.mjs",
     "audit:production": "npm audit --omit=dev --audit-level=high"
   },

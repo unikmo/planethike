@@ -50,9 +50,28 @@ function migrateVerification(db: Database.Database) {
   `);
 }
 
+function migrateHostScope(db: Database.Database) {
+  ensureColumn(db, 'cities', 'whatsapp_url', 'TEXT');
+  ensureColumn(db, 'city_drafts', 'whatsapp_url', 'TEXT');
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS city_beneficiaries (
+      city_slug TEXT PRIMARY KEY REFERENCES cities(slug) ON DELETE CASCADE,
+      org_name TEXT NOT NULL,
+      website_url TEXT NOT NULL,
+      donation_url TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'verified', 'rejected')),
+      submitted_at TEXT NOT NULL,
+      verified_at TEXT,
+      verified_by TEXT,
+      review_note TEXT
+    );
+  `);
+}
+
 function migrate(db: Database.Database) {
   db.exec(SCHEMA_SQL);
   migrateVerification(db);
+  migrateHostScope(db);
   const insert = db.prepare(`
     INSERT OR IGNORE INTO cities (
       slug, name, country_code, country, status, published, created_at, updated_at

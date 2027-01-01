@@ -16,14 +16,24 @@ export type CityPageContent = {
   orgName: string | null;
   orgLogoPath: string | null;
   hostContact: string | null;
+  whatsappUrl: string | null;
   meetingPoint: string | null;
   routeDetails: string | null;
   cleftPartnerName: string | null;
   cleftDonationUrl: string | null;
+  beneficiaryVerified?: boolean;
   photos: string[];
   photoAlts?: string[];
   faq: CityPageFaqItem[];
 };
+
+function WhatsAppButton({ href }: { href: string }) {
+  return (
+    <a className={styles.whatsappBtn} href={href} target="_blank" rel="noopener noreferrer">
+      Contact Host on WhatsApp →
+    </a>
+  );
+}
 
 export default function CityPageView({
   city,
@@ -70,7 +80,8 @@ export default function CityPageView({
                   <img className={styles.cohostLogo} src={city.orgLogoPath} alt="Co-host logo" />
                 )}
                 <p className={styles.cohostName}>Organized by Wakapipo</p>
-                <p className={styles.cohostContact}>Local WhatsApp community contact</p>
+                {city.whatsappUrl && <WhatsAppButton href={city.whatsappUrl} />}
+                <p className={styles.cohostNote}>City Hosts manage local route & FAQ details and see registrant first names & headcounts (emails remain private).</p>
               </aside>
             )}
           </div>
@@ -84,14 +95,18 @@ export default function CityPageView({
 
         {showHostBlock && (
           <section className={styles.block}>
-            <h2>PlanetHike {city.name} 2027 — Organized by {city.orgName}</h2>
+            <h2>Organized by {city.orgName}</h2>
             {city.orgLogoPath && <img className={styles.logo} src={city.orgLogoPath} alt={`${city.orgName} logo`} />}
-            {city.hostContact && <p>Host contact for local participant questions: {city.hostContact}</p>}
+            {city.whatsappUrl ? (
+              <WhatsAppButton href={city.whatsappUrl} />
+            ) : city.hostContact ? (
+              <p>Host contact for local participant questions: {city.hostContact}</p>
+            ) : null}
           </section>
         )}
 
         <section className={styles.block}>
-          <h2>10,000-step route and meeting point</h2>
+          <h2>Route and meeting point</h2>
           <p>{city.meetingPoint || 'The meeting point will be published when this city is ready.'}</p>
           <p>{city.routeDetails || 'Route details will be published with the confirmed local walk.'}</p>
         </section>
@@ -100,23 +115,19 @@ export default function CityPageView({
           <h2>{sample ? 'Beneficiary' : 'Local Cleft Awareness Partner'}</h2>
           {city.cleftPartnerName ? (
             <>
+              {city.beneficiaryVerified && (
+                <p className={styles.lockBadge}>VERIFIED & LOCKED BY PLANETHIKE</p>
+              )}
               <p>{city.cleftPartnerName}</p>
               {city.cleftDonationUrl && (
-                sample ? (
-                  <p>
-                    <a href={city.cleftDonationUrl} rel="noopener noreferrer">Donate</a>
-                  </p>
-                ) : (
-                  <p>
-                    Donate directly to the local organisation:{' '}
-                    <a href={city.cleftDonationUrl} rel="noopener noreferrer">{city.cleftDonationUrl}</a>
-                  </p>
-                )
+                <p>
+                  <a className={styles.donateBtn} href={city.cleftDonationUrl} target="_blank" rel="noopener noreferrer">Donate →</a>
+                </p>
               )}
-              <p>{sample ? 'PlanetHike never collects donations.' : 'PlanetHike never collects participant donations.'}</p>
+              <p>PlanetHike never collects donations.</p>
             </>
           ) : (
-            <p>A local cleft awareness partner will be named when this city is ready. PlanetHike never collects participant donations.</p>
+            <p>A local cleft awareness partner will be named when this city is ready. PlanetHike never collects donations.</p>
           )}
         </section>
 
@@ -148,7 +159,7 @@ export default function CityPageView({
         )}
 
         <section className={styles.block}>
-          <h2>{sample ? 'Example sign-up' : `Pre-register free for ${city.name}`}</h2>
+          <h2>{sample ? 'Example sign-up' : 'Pre-register free'}</h2>
           {formNote && <p className={styles.formNote}>{formNote}</p>}
           <PreregisterForm
             lockedCity={{ slug: city.slug, name: city.name, countryCode: city.countryCode }}

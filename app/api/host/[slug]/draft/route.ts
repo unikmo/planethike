@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { queueAdminAlert } from '../../../../../lib/admin-alerts';
 import { getCity, getPendingDraft, saveHostDraft } from '../../../../../lib/cities';
+import { HOST_FORBIDDEN_DRAFT_FIELDS } from '../../../../../lib/faq';
 import { hostSessionFromRequest } from '../../../../../lib/request-auth';
 import { isSafeSlug } from '../../../../../lib/sanitize';
 import { stageCityImage } from '../../../../../lib/uploads';
@@ -13,6 +14,13 @@ async function fileBuffer(value: FormDataEntryValue | null) {
   const file = value as File;
   if (!file.size) return null;
   return { name: file.name, buffer: Buffer.from(await file.arrayBuffer()) };
+}
+
+function forbiddenField(form: FormData) {
+  for (const field of HOST_FORBIDDEN_DRAFT_FIELDS) {
+    if (form.has(field)) return field;
+  }
+  return null;
 }
 
 export async function GET(request: NextRequest, context: { params: Promise<{ slug: string }> }) {
@@ -30,6 +38,10 @@ export async function POST(request: NextRequest, context: { params: Promise<{ sl
   }
   try {
     const form = await request.formData();
+    const blocked = forbiddenField(form);
+    if (blocked) {
+      return NextResponse.json({ error: 'City Hosts cannot edit that field.' }, { status: 403 });
+    }
     const uploads: { org_logo_staging?: string | null; photo1_staging?: string | null; photo2_staging?: string | null } = {};
     const logo = await fileBuffer(form.get('org_logo'));
     const photo1 = await fileBuffer(form.get('photo1'));
@@ -40,28 +52,23 @@ export async function POST(request: NextRequest, context: { params: Promise<{ sl
 
     const draft = saveHostDraft(slug, {
       org_name: form.get('org_name'),
-      host_contact: form.get('host_contact'),
+      whatsapp_url: form.get('whatsapp_url'),
       meeting_point: form.get('meeting_point'),
       route_details: form.get('route_details'),
       faq_meeting: form.get('faq_meeting'),
       faq_route: form.get('faq_route'),
-      faq_shoes: form.get('faq_shoes'),
       faq_weather: form.get('faq_weather'),
-      faq_donations: form.get('faq_donations'),
-      faq_registration: form.get('faq_registration'),
     }, uploads);
 
     const city = getCity(slug);
-    const contact = String(draft?.host_contact || '');
-    const contactEmail = contact.match(/[^\s@]+@[^\s@]+\.[^\s@]+/)?.[0] || 'unspecified';
     queueAdminAlert({
       eventType: 'City Host draft',
       userName: draft?.org_name || city?.name || slug,
-      userEmail: contactEmail,
+      userEmail: 'unspecified',
       details: [
         { label: 'City', value: city?.name || slug },
         { label: 'Organisation', value: draft?.org_name || '' },
-        { label: 'Host contact', value: contact },
+        { label: 'WhatsApp', value: draft?.whatsapp_url || '' },
         { label: 'Meeting point', value: draft?.meeting_point || '' },
         { label: 'Route', value: draft?.route_details || '' },
       ],

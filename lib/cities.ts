@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { getDb, utcNow } from './db';
-import { CITY_FAQ_FIELDS, type CityFaqKey } from './faq';
-import { isSafeSlug, sanitizeHttpsUrl, sanitizePlainText } from './sanitize';
+import { publishedCityFaq } from './faq';
+import { isSafeSlug, sanitizeHttpsUrl, sanitizePlainText, sanitizeWhatsAppUrl } from './sanitize';
 import { SLUG_PATTERN } from './seed-cities';
 import {
   deleteIfExists,
@@ -22,6 +22,7 @@ export type PublishedCity = {
   org_name: string | null;
   org_logo_path: string | null;
   host_contact: string | null;
+  whatsapp_url: string | null;
   meeting_point: string | null;
   route_details: string | null;
   cleft_partner_name: string | null;
@@ -45,6 +46,7 @@ export type CityDraft = {
   org_name: string | null;
   org_logo_staging: string | null;
   host_contact: string | null;
+  whatsapp_url: string | null;
   meeting_point: string | null;
   route_details: string | null;
   photo1_staging: string | null;
@@ -62,20 +64,18 @@ export type CityDraft = {
 
 export type HostDraftInput = {
   org_name?: unknown;
-  host_contact?: unknown;
+  whatsapp_url?: unknown;
   meeting_point?: unknown;
   route_details?: unknown;
   faq_meeting?: unknown;
   faq_route?: unknown;
-  faq_shoes?: unknown;
   faq_weather?: unknown;
-  faq_donations?: unknown;
-  faq_registration?: unknown;
 };
 
 const TEXT_LIMITS: Record<string, number> = {
   org_name: 160,
   host_contact: 200,
+  whatsapp_url: 500,
   meeting_point: 400,
   route_details: 2000,
   faq_meeting: 1200,
@@ -165,17 +165,19 @@ export function updateAdminCityFields(slug: string, input: {
 }
 
 function sanitizeHostFields(input: HostDraftInput) {
+  const rawWhatsApp = String(input.whatsapp_url ?? '').trim();
+  const whatsapp = rawWhatsApp ? sanitizeWhatsAppUrl(rawWhatsApp) : '';
+  if (rawWhatsApp && !whatsapp) {
+    throw new Error('WhatsApp URL must be an https://wa.me/ or https://chat.whatsapp.com/ link.');
+  }
   return {
     org_name: sanitizePlainText(input.org_name, TEXT_LIMITS.org_name) || null,
-    host_contact: sanitizePlainText(input.host_contact, TEXT_LIMITS.host_contact) || null,
+    whatsapp_url: whatsapp || null,
     meeting_point: sanitizePlainText(input.meeting_point, TEXT_LIMITS.meeting_point) || null,
     route_details: sanitizePlainText(input.route_details, TEXT_LIMITS.route_details) || null,
     faq_meeting: sanitizePlainText(input.faq_meeting, TEXT_LIMITS.faq_meeting) || null,
     faq_route: sanitizePlainText(input.faq_route, TEXT_LIMITS.faq_route) || null,
-    faq_shoes: sanitizePlainText(input.faq_shoes, TEXT_LIMITS.faq_shoes) || null,
     faq_weather: sanitizePlainText(input.faq_weather, TEXT_LIMITS.faq_weather) || null,
-    faq_donations: sanitizePlainText(input.faq_donations, TEXT_LIMITS.faq_donations) || null,
-    faq_registration: sanitizePlainText(input.faq_registration, TEXT_LIMITS.faq_registration) || null,
   };
 }
 
@@ -234,15 +236,15 @@ export function saveHostDraft(slug: string, input: HostDraftInput, uploads: {
     }
     db.prepare(`
       UPDATE city_drafts SET
-        org_name = ?, org_logo_staging = ?, host_contact = ?, meeting_point = ?, route_details = ?,
+        org_name = ?, org_logo_staging = ?, whatsapp_url = ?, meeting_point = ?, route_details = ?,
         photo1_staging = ?, photo2_staging = ?,
-        faq_meeting = ?, faq_route = ?, faq_shoes = ?, faq_weather = ?, faq_donations = ?, faq_registration = ?,
+        faq_meeting = ?, faq_route = ?, faq_weather = ?,
         submitted_at = ?
       WHERE id = ?
     `).run(
-      fields.org_name, nextLogo, fields.host_contact, fields.meeting_point, fields.route_details,
+      fields.org_name, nextLogo, fields.whatsapp_url, fields.meeting_point, fields.route_details,
       nextPhoto1, nextPhoto2,
-      fields.faq_meeting, fields.faq_route, fields.faq_shoes, fields.faq_weather, fields.faq_donations, fields.faq_registration,
+      fields.faq_meeting, fields.faq_route, fields.faq_weather,
       stamp, existing.id,
     );
     return getPendingDraft(slug);
@@ -250,14 +252,14 @@ export function saveHostDraft(slug: string, input: HostDraftInput, uploads: {
 
   db.prepare(`
     INSERT INTO city_drafts (
-      city_slug, review_status, org_name, org_logo_staging, host_contact, meeting_point, route_details,
-      photo1_staging, photo2_staging, faq_meeting, faq_route, faq_shoes, faq_weather, faq_donations, faq_registration,
+      city_slug, review_status, org_name, org_logo_staging, whatsapp_url, meeting_point, route_details,
+      photo1_staging, photo2_staging, faq_meeting, faq_route, faq_weather,
       submitted_at
-    ) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
-    slug, fields.org_name, nextLogo, fields.host_contact, fields.meeting_point, fields.route_details,
+    slug, fields.org_name, nextLogo, fields.whatsapp_url, fields.meeting_point, fields.route_details,
     nextPhoto1, nextPhoto2,
-    fields.faq_meeting, fields.faq_route, fields.faq_shoes, fields.faq_weather, fields.faq_donations, fields.faq_registration,
+    fields.faq_meeting, fields.faq_route, fields.faq_weather,
     stamp,
   );
   return getPendingDraft(slug);
@@ -286,15 +288,15 @@ export function approveDraft(draftId: number) {
   const apply = db.transaction(() => {
     db.prepare(`
       UPDATE cities SET
-        org_name = ?, org_logo_path = ?, host_contact = ?, meeting_point = ?, route_details = ?,
+        org_name = ?, org_logo_path = ?, whatsapp_url = ?, meeting_point = ?, route_details = ?,
         photo1_path = ?, photo2_path = ?,
-        faq_meeting = ?, faq_route = ?, faq_shoes = ?, faq_weather = ?, faq_donations = ?, faq_registration = ?,
+        faq_meeting = ?, faq_route = ?, faq_weather = ?,
         updated_at = ?
       WHERE slug = ?
     `).run(
-      draft.org_name, logo, draft.host_contact, draft.meeting_point, draft.route_details,
+      draft.org_name, logo, draft.whatsapp_url, draft.meeting_point, draft.route_details,
       photo1, photo2,
-      draft.faq_meeting, draft.faq_route, draft.faq_shoes, draft.faq_weather, draft.faq_donations, draft.faq_registration,
+      draft.faq_meeting, draft.faq_route, draft.faq_weather,
       utcNow(), draft.city_slug,
     );
     db.prepare(`
@@ -319,10 +321,7 @@ export function rejectDraft(draftId: number, note?: unknown) {
 }
 
 export function publishedFaq(city: PublishedCity) {
-  return CITY_FAQ_FIELDS.map((item) => ({
-    question: item.question,
-    answer: city[item.key as CityFaqKey] || '',
-  })).filter((item) => item.answer);
+  return publishedCityFaq(city);
 }
 
 export function cityHasHostBlock(city: PublishedCity) {

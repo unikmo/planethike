@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { publicBeneficiaryView } from '../../../lib/beneficiaries';
 import { cityHasHostBlock, getPublishedCity, publishedFaq, statusLabel } from '../../../lib/cities';
 import CityPageView from '../CityPageView';
 
@@ -24,6 +25,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   if (!city) notFound();
   const faq = publishedFaq(city);
   const photos = [city.photo1_path, city.photo2_path].filter(Boolean) as string[];
+  const beneficiary = publicBeneficiaryView(city);
 
   return (
     <CityPageView
@@ -35,10 +37,12 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
         orgName: cityHasHostBlock(city) ? city.org_name : null,
         orgLogoPath: city.org_logo_path,
         hostContact: city.host_contact,
+        whatsappUrl: city.whatsapp_url,
         meetingPoint: city.meeting_point,
         routeDetails: city.route_details,
-        cleftPartnerName: city.cleft_partner_name,
-        cleftDonationUrl: city.cleft_donation_url,
+        cleftPartnerName: beneficiary.name,
+        cleftDonationUrl: beneficiary.donationUrl,
+        beneficiaryVerified: beneficiary.verified,
         photos,
         faq,
       }}

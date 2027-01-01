@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS cities (
   org_name TEXT,
   org_logo_path TEXT,
   host_contact TEXT,
+  whatsapp_url TEXT,
   meeting_point TEXT,
   route_details TEXT,
   cleft_partner_name TEXT,
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS city_drafts (
   org_name TEXT,
   org_logo_staging TEXT,
   host_contact TEXT,
+  whatsapp_url TEXT,
   meeting_point TEXT,
   route_details TEXT,
   photo1_staging TEXT,
@@ -125,4 +127,16 @@ CREATE TABLE IF NOT EXISTS city_lead_applications (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   UNIQUE (email, city)
+);
+
+CREATE TABLE IF NOT EXISTS city_beneficiaries (
+  city_slug TEXT PRIMARY KEY REFERENCES cities(slug) ON DELETE CASCADE,
+  org_name TEXT NOT NULL,
+  website_url TEXT NOT NULL,
+  donation_url TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'verified', 'rejected')),
+  submitted_at TEXT NOT NULL,
+  verified_at TEXT,
+  verified_by TEXT,
+  review_note TEXT
 );
