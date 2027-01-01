@@ -15,17 +15,29 @@ PLANETHIKE_DATA_DIR=/home/USER/planethike-data
 PLANETHIKE_PUBLIC_ORIGIN=https://planethike.org
 ADMIN_USER=...
 ADMIN_PASSWORD=...
-TITAN_SMTP_USER=...
-TITAN_SMTP_PASSWORD=...
-TITAN_SMTP_HOST=smtp.titan.email
-CONTACT_SMTP_USER=...
-CONTACT_SMTP_PASSWORD=...
-CONTACT_SMTP_HOST=...
+ADMIN_NOTIFY_EMAIL=mbanwie@gmail.com
+MAIL_TRANSPORT=smtp
+SMTP_HOST=mail.planethike.org
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=...
+SMTP_PASSWORD=...
+MAIL_FROM=PlanetHike <noreply@planethike.org>
 CONTACT_TO_EMAIL=...
 NEXT_PUBLIC_GA_MEASUREMENT_ID=
 ```
 
 `ADMIN_USER` and `ADMIN_PASSWORD` must be set. `/admin` fails closed if either is missing.
+
+Optional mail transports: set `MAIL_TRANSPORT=resend` with `RESEND_API_KEY`, or `MAIL_TRANSPORT=mailgun` with `MAILGUN_API_KEY` and `MAILGUN_DOMAIN`. Default is SMTP through the Host Europe cPanel mailbox.
+
+### SPF and DKIM for `noreply@planethike.org`
+
+Align authentication with the Host Europe mailbox that sends as `MAIL_FROM`:
+
+1. SPF: in the `planethike.org` DNS zone, keep a single SPF TXT record and `include` the Host Europe mail server mechanism shown in cPanel (typically the host from Email Deliverability / Mail Client Configuration). Do not add a second SPF record.
+2. DKIM: in cPanel, open **Email Deliverability** for `planethike.org`, enable DKIM, and publish the DKIM TXT record it shows.
+3. Confirm the visible From domain is `planethike.org` so SPF, DKIM, and DMARC align with `noreply@planethike.org`.
 
 ## First start
 

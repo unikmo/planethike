@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
+import { mailConfigured, sendMail } from '../../../lib/mail';
 
 export const runtime = 'nodejs';
 
@@ -29,27 +29,16 @@ export async function POST(request: NextRequest) {
     if (!emailPattern.test(email) || email.length > 254 || /[\r\n]/.test(email)) return reply('Please enter a valid email address.', 400);
     if (message.length < 2 || message.length > 5000) return reply('Please enter a message (2–5,000 characters).', 400);
 
-    const user = process.env.CONTACT_SMTP_USER || process.env.TITAN_SMTP_USER;
-    const pass = process.env.CONTACT_SMTP_PASSWORD || process.env.TITAN_SMTP_PASSWORD;
-    const host = process.env.CONTACT_SMTP_HOST || process.env.TITAN_SMTP_HOST;
-    if (!user || !pass || !host) {
-      console.error('PlanetHike contact mail not configured');
-      return reply('Message delivery is temporarily unavailable. Please try again later.', 503);
+    const to = process.env.CONTACT_TO_EMAIL?.trim() || process.env.SMTP_USER?.trim() || process.env.TITAN_SMTP_USER?.trim() || process.env.CONTACT_SMTP_USER?.trim();
+    if (!mailConfigured() || !to) {
+      console.error(JSON.stringify({ event: 'mail_not_configured', context: 'contact' }));
+      return reply('Your message could not be sent. Please try again.', 502);
     }
 
-    const sender = nodemailer.createTransport({
-      host, port: Number(process.env.CONTACT_SMTP_PORT || 465), secure: Number(process.env.CONTACT_SMTP_PORT || 465) === 465,
-      auth: { user, pass },
-      connectionTimeout: 8000,
-      greetingTimeout: 8000,
-      socketTimeout: 10000,
-    });
-
     try {
-      await sender.sendMail({
-        from: { name: 'PlanetHike Contact', address: user },
-        to: process.env.CONTACT_TO_EMAIL || user,
-        replyTo: { name, address: email },
+      await sendMail({
+        to,
+        replyTo: email,
         subject: volunteer ? 'PlanetHike volunteer application' : 'PlanetHike contact form enquiry',
         text: `From: ${name}\nEmail: ${email}\n\n${message}`,
       });
@@ -58,8 +47,8 @@ export async function POST(request: NextRequest) {
       const smtpError = error as { code?: unknown; responseCode?: unknown };
       const code = typeof smtpError?.code === 'string' && /^[A-Z_]{2,25}$/.test(smtpError.code) ? smtpError.code : 'UNKNOWN';
       const responseCode = typeof smtpError?.responseCode === 'number' ? smtpError.responseCode : 0;
-      console.error('PlanetHike contact SMTP rejected', { code, responseCode });
-      return reply('Your message could not be delivered. Please try again later.', 502);
+      console.error(JSON.stringify({ event: 'contact_mail_failed', code, responseCode }));
+      return reply('Your message could not be sent. Please try again.', 502);
     }
   } catch {
     return reply('Invalid request.', 400);

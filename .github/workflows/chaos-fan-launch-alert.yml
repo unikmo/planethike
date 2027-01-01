@@ -31,9 +31,10 @@ jobs:
           ACTION: ${{ inputs.action }}
           CONFIRMATION: ${{ inputs.confirmation }}
           PLANETHIKE_DATA_DIR: ${{ vars.PLANETHIKE_DATA_DIR }}
-          TITAN_SMTP_USER: ${{ secrets.PLANETHIKE_TITAN_SMTP_USER }}
-          TITAN_SMTP_PASSWORD: ${{ secrets.PLANETHIKE_TITAN_SMTP_PASSWORD }}
-          TITAN_SMTP_HOST: ${{ vars.PLANETHIKE_TITAN_SMTP_HOST }}
+          SMTP_USER: ${{ secrets.PLANETHIKE_SMTP_USER || secrets.PLANETHIKE_TITAN_SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.PLANETHIKE_SMTP_PASSWORD || secrets.PLANETHIKE_TITAN_SMTP_PASSWORD }}
+          SMTP_HOST: ${{ vars.PLANETHIKE_SMTP_HOST || vars.PLANETHIKE_TITAN_SMTP_HOST }}
+          MAIL_FROM: ${{ vars.PLANETHIKE_MAIL_FROM }}
           FAN_ORDER_URL: ${{ vars.FAN_ORDER_URL }}
         run: |
           if [ "$ACTION" = "send" ]; then

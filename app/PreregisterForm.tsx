@@ -26,7 +26,6 @@ export default function PreregisterForm({
   const [cityQuery, setCityQuery] = useState('');
   const [submittedInterest, setSubmittedInterest] = useState('walker');
   const [fanAlertRequested, setFanAlertRequested] = useState(false);
-  const [confirmationEmailSent, setConfirmationEmailSent] = useState(false);
   const started = useRef(false);
 
   const selectedCountry = useMemo(
@@ -80,9 +79,8 @@ export default function PreregisterForm({
 
       setSubmittedInterest(interest);
       setFanAlertRequested(fanAlert);
-      setConfirmationEmailSent(data.confirmation_email === 'sent');
       setStatus('success');
-      setMessage('You’re pre-registered for Sunday, 17 October 2027. We’ll email your city details as they are announced.');
+      setMessage('Open the confirmation link we sent. It expires in 48 hours.');
       trackEvent('preregister_submit', {
         interest,
         country_code: String(payload.country_code || ''),
@@ -102,10 +100,9 @@ export default function PreregisterForm({
     return (
       <div className={styles.success} role="status">
         <div className={styles.successIcon}><Check size={24} /></div>
-        <strong>YOU’RE IN.</strong>
+        <strong>Check your email</strong>
         <p>{message}</p>
-        {confirmationEmailSent && <p className={styles.successNote}>Your registration confirmation email has been sent.</p>}
-        {fanAlertRequested && <p className={styles.successNote}>You’ll also be first to hear when Chaos Fan Edition 001 goes on sale.</p>}
+        {fanAlertRequested && <p className={styles.successNote}>Fan sale alert stays on after you confirm.</p>}
         <div className={styles.successActions}>
           <a href="/shop">See Chaos Fan Edition 001 <ArrowRight size={16} /></a>
           {submittedInterest === 'host' && <a href="/city-leads/apply">Complete City Lead application <ArrowRight size={16} /></a>}

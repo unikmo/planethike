@@ -21,7 +21,7 @@ RewriteRule ^data/.*\.sqlite - [F,L]
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header always set X-Content-Type-Options "nosniff"
-  SetEnvIf Request_URI "^/(admin|host)(/|$)" PLANETHIKE_NOINDEX
+  SetEnvIf Request_URI "^/(admin|host|verify)(/|$)" PLANETHIKE_NOINDEX
   Header always set X-Robots-Tag "noindex, nofollow, noarchive" env=PLANETHIKE_NOINDEX
 </IfModule>
 

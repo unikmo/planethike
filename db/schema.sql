@@ -89,6 +89,9 @@ CREATE TABLE IF NOT EXISTS preregistrations (
   marketing_consent_at TEXT,
   merchandise_interest INTEGER NOT NULL DEFAULT 0,
   fan_launch_notified_at TEXT,
+  email_verified_at TEXT,
+  verification_token_hash TEXT,
+  verification_expires_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -116,6 +119,9 @@ CREATE TABLE IF NOT EXISTS city_lead_applications (
   marketing_consent_at TEXT,
   source TEXT NOT NULL DEFAULT 'planethike.org',
   status TEXT NOT NULL DEFAULT 'new',
+  email_verified_at TEXT,
+  verification_token_hash TEXT,
+  verification_expires_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   UNIQUE (email, city)

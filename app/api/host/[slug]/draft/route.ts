@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { queueAdminAlert } from '../../../../../lib/admin-alerts';
 import { getCity, getPendingDraft, saveHostDraft } from '../../../../../lib/cities';
 import { hostSessionFromRequest } from '../../../../../lib/request-auth';
 import { isSafeSlug } from '../../../../../lib/sanitize';
@@ -49,6 +50,23 @@ export async function POST(request: NextRequest, context: { params: Promise<{ sl
       faq_donations: form.get('faq_donations'),
       faq_registration: form.get('faq_registration'),
     }, uploads);
+
+    const city = getCity(slug);
+    const contact = String(draft?.host_contact || '');
+    const contactEmail = contact.match(/[^\s@]+@[^\s@]+\.[^\s@]+/)?.[0] || 'unspecified';
+    queueAdminAlert({
+      eventType: 'City Host draft',
+      userName: draft?.org_name || city?.name || slug,
+      userEmail: contactEmail,
+      details: [
+        { label: 'City', value: city?.name || slug },
+        { label: 'Organisation', value: draft?.org_name || '' },
+        { label: 'Host contact', value: contact },
+        { label: 'Meeting point', value: draft?.meeting_point || '' },
+        { label: 'Route', value: draft?.route_details || '' },
+      ],
+      actionTaken: 'Draft pending admin approval',
+    });
 
     return NextResponse.json({ ok: true, draft, live: false });
   } catch (error) {

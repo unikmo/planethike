@@ -65,7 +65,7 @@ try {
     assert.equal(await page.getByRole('checkbox', { name: /occasional/i }).isChecked(), false);
     await required.check();
     await page.getByRole('button', { name: 'Count me in — free' }).click();
-    await page.getByText('YOU’RE IN.', { exact: true }).waitFor();
+    await page.getByText('Check your email', { exact: true }).waitFor();
     assert.equal(posted.country_code, 'DE');
     assert.equal(posted.city, 'City not yet listed');
     assert.equal(posted.custom_city, 'QA Town');

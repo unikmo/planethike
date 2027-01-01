@@ -24,7 +24,41 @@ type Draft = {
   submitted_at: string;
 };
 
-export default function AdminConsole({ cities, drafts }: { cities: City[]; drafts: Draft[] }) {
+type VerifiedPreregistration = {
+  id: number;
+  first_name: string;
+  email: string;
+  city: string;
+  country: string;
+  interest: string;
+  email_verified_at: string;
+};
+
+type VerifiedCityLead = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  city: string;
+  country: string;
+  email_verified_at: string;
+};
+
+export default function AdminConsole({
+  cities,
+  drafts,
+  verifiedPreregistrationCount,
+  verifiedCityLeadCount,
+  preregistrations,
+  cityLeads,
+}: {
+  cities: City[];
+  drafts: Draft[];
+  verifiedPreregistrationCount: number;
+  verifiedCityLeadCount: number;
+  preregistrations: VerifiedPreregistration[];
+  cityLeads: VerifiedCityLead[];
+}) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [issued, setIssued] = useState<{ slug: string; token: string; magic_link: string } | null>(null);
@@ -119,6 +153,30 @@ export default function AdminConsole({ cities, drafts }: { cities: City[]; draft
           </div>
           <button type="submit">Create /cities/&lt;slug&gt;</button>
         </form>
+      </section>
+
+      <section className={styles.card}>
+        <h2>Verified pre-registrations ({verifiedPreregistrationCount})</h2>
+        <p className={styles.muted}>Unverified records are excluded from counts and exports.</p>
+        <p><a href="/api/admin/preregistrations?format=csv">Export verified CSV</a></p>
+        {preregistrations.length === 0 ? <p>No verified pre-registrations.</p> : preregistrations.map((row) => (
+          <article className={styles.city} key={row.id}>
+            <strong>{row.first_name}</strong> · {row.email}
+            <p className={styles.muted}>{row.city}, {row.country} · {row.interest} · {row.email_verified_at}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className={styles.card}>
+        <h2>Verified City Lead applications ({verifiedCityLeadCount})</h2>
+        <p className={styles.muted}>Unverified applications are excluded from counts and exports.</p>
+        <p><a href="/api/admin/city-leads?format=csv">Export verified CSV</a></p>
+        {cityLeads.length === 0 ? <p>No verified City Lead applications.</p> : cityLeads.map((row) => (
+          <article className={styles.city} key={row.id}>
+            <strong>{row.first_name} {row.last_name}</strong> · {row.email}
+            <p className={styles.muted}>{row.city}, {row.country} · {row.email_verified_at}</p>
+          </article>
+        ))}
       </section>
 
       <section className={styles.card}>

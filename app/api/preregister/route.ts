@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { countryByCode } from '../../locations';
-import { sendRegistrationConfirmation } from '../../registration-email';
+import { queueAdminAlert } from '../../../lib/admin-alerts';
 import { getPublishedCity } from '../../../lib/cities';
 import { getDb, utcNow } from '../../../lib/db';
+import {
+  createVerificationSecret,
+  queueVerificationEmail,
+  refreshPreregistrationVerification,
+} from '../../../lib/email-verification';
 import { isSafeSlug, sanitizePlainText } from '../../../lib/sanitize';
 
 export const runtime = 'nodejs';
@@ -10,6 +15,14 @@ export const dynamic = 'force-dynamic';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OTHER_CITY = 'City not yet listed';
+
+function successResponse(commerceEligible: boolean) {
+  return NextResponse.json({
+    ok: true,
+    commerce_eligible: commerceEligible,
+    city_status: 'interest_only',
+  });
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -80,38 +93,58 @@ export async function POST(request: NextRequest) {
     }
 
     const now = utcNow();
+    const secret = createVerificationSecret();
     try {
       getDb().prepare(`
         INSERT INTO preregistrations (
           first_name, email, country_code, country, city, city_slug, location, commerce_eligible,
           interest, source, privacy_accepted_at, marketing_consent, marketing_consent_at,
-          merchandise_interest, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'planethike.org', ?, ?, ?, ?, ?, ?)
+          merchandise_interest, email_verified_at, verification_token_hash, verification_expires_at,
+          created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'planethike.org', ?, ?, ?, ?, NULL, ?, ?, ?, ?)
       `).run(
         firstName, email, country.code, country.name, city, citySlug, location, country.commerce ? 1 : 0,
         interest, now, marketingConsent ? 1 : 0, marketingConsent ? now : null,
-        merchandiseInterest ? 1 : 0, now, now,
+        merchandiseInterest ? 1 : 0, secret.hash, secret.expiresAt, now, now,
       );
     } catch (error) {
       const code = (error as { code?: string }).code;
       if (code === 'SQLITE_CONSTRAINT_UNIQUE') {
-        return NextResponse.json({ ok: true, already_registered: true });
+        const refreshed = refreshPreregistrationVerification(email);
+        if (refreshed) {
+          queueVerificationEmail({
+            to: refreshed.email,
+            firstName: refreshed.first_name,
+            rawToken: refreshed.rawToken,
+            kind: 'preregistration',
+          });
+        }
+        return successResponse(country.commerce);
       }
       console.error('Preregistration save error');
       return NextResponse.json({ error: 'We could not save your first-access registration. Please try again.' }, { status: 500 });
     }
 
-    const confirmationEmail = await sendRegistrationConfirmation({
-      email, firstName, city, fanInterest: merchandiseInterest,
+    queueVerificationEmail({
+      to: email,
+      firstName,
+      rawToken: secret.raw,
+      kind: 'preregistration',
     });
-    if (confirmationEmail === 'failed') {
-      console.error('Registration saved but confirmation email delivery request failed');
-    }
-    return NextResponse.json({
-      ok: true, commerce_eligible: country.commerce, city_status: 'interest_only',
-      confirmation_email: confirmationEmail === 'sent' ? 'sent' : 'not_sent',
-      confirmation_email_reason: confirmationEmail === 'sent' ? undefined : confirmationEmail,
+    queueAdminAlert({
+      eventType: 'Pre-registration',
+      userName: firstName,
+      userEmail: email,
+      details: [
+        { label: 'City', value: city },
+        { label: 'Country', value: country.name },
+        { label: 'Interest', value: interest },
+        { label: 'Fan alert', value: merchandiseInterest ? 'yes' : 'no' },
+        { label: 'Marketing consent', value: marketingConsent ? 'yes' : 'no' },
+      ],
+      actionTaken: 'Saved as unverified; verification email sent',
     });
+    return successResponse(country.commerce);
   } catch {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
   }

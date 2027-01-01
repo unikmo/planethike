@@ -1,71 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sendRegistrationConfirmation } from '../app/registration-email.ts';
+import { verificationEmail } from '../lib/email-verification.ts';
+import { sendMail, setMailSenderForTests } from '../lib/mail.ts';
 
-const input = { email:'user@example.invalid', firstName:'Mina', city:'Berlin', fanInterest:true };
-
-test('missing Titan SMTP credentials does not send', async () => {
-  let called=false;
-  const status=await sendRegistrationConfirmation(input,{
-    user:'',password:'', send:async()=>{called=true;}
-  });
-  assert.equal(status,'not_configured');
-  assert.equal(called,false);
+test.afterEach(() => {
+  setMailSenderForTests(null);
 });
 
-test('registration receipt uses verified Titan mailbox and Fan consent correctly', async()=>{
+test('verification email asks for a 48-hour confirmation without repeating the city', () => {
+  const mail = verificationEmail({
+    firstName: 'Mina',
+    rawToken: 'abcdefghijklmnopqrstuvwxyz1234567890ABCDE',
+    kind: 'preregistration',
+  });
+  assert.equal(mail.subject, 'Confirm your email');
+  assert.match(mail.text, /Hi Mina/);
+  assert.match(mail.text, /48 hours/);
+  assert.match(mail.text, /\/verify\?token=/);
+  assert.doesNotMatch(mail.text, /Berlin/);
+});
+
+test('user-supplied names are stripped of embedded newlines', () => {
+  const mail = verificationEmail({
+    firstName: 'Mina\nInjected Subject:',
+    rawToken: 'abcdefghijklmnopqrstuvwxyz1234567890ABCDE',
+    kind: 'preregistration',
+  });
+  assert.doesNotMatch(mail.text, /Mina\nInjected Subject/);
+});
+
+test('mocked transport receives the verification message', async () => {
   let delivered;
-  const status=await sendRegistrationConfirmation(input,{
-    user:'hello@planethike.org',password:'test-smtp-pass',
-    send:async mail=>{delivered=mail; return {messageId:'mock-id'};}
+  setMailSenderForTests(async (mail) => { delivered = mail; });
+  const mail = verificationEmail({
+    firstName: 'Mina',
+    rawToken: 'abcdefghijklmnopqrstuvwxyz1234567890ABCDE',
+    kind: 'city_lead',
   });
-  assert.equal(status,'sent');
-  assert.deepEqual(delivered.from,{name:'PlanetHike',address:'hello@planethike.org'});
-  assert.equal(delivered.to,input.email);
-  assert.match(delivered.text,/one-time alert when Chaos Fan/);
-  assert.match(delivered.text,/not yet confirmed/);
-  assert.doesNotMatch(delivered.text,/You are subscribed to marketing/);
-});
-
-test('no Fan interest means no Fan opt-in confirmation',async()=>{
-  let delivered;
-  const status=await sendRegistrationConfirmation({...input,fanInterest:false},{
-    user:'hello@planethike.org',password:'test',send:async mail=>{delivered=mail;}
-  });
-  assert.equal(status,'sent');
-  assert.match(delivered.text,/did not request the optional Chaos Fan/);
-});
-
-test('Titan SMTP failure does not masquerade as sent',async()=>{
-  const status=await sendRegistrationConfirmation(input,{
-    user:'hello@planethike.org',password:'test',send:async()=>{throw Error('SMTP failed');}
-  });
-  assert.equal(status,'failed');
-});
-
-test('user-supplied fields are stripped of embedded newlines',async()=>{
-  let delivered;
-  await sendRegistrationConfirmation({...input,firstName:'Mina\nInjected Subject:',city:'Berlin\r\nInjected header'},{
-    user:'hello@planethike.org',password:'test',send:async mail=>{delivered=mail;}
-  });
-  assert.doesNotMatch(delivered.text,/Mina\nInjected Subject/);
-  assert.doesNotMatch(delivered.text,/Berlin\r\nInjected header/);
-});
-
-test('classifies Titan 535 authentication rejection without leaking details', async () => {
-  const status=await sendRegistrationConfirmation(input,{
-    user:'hello@planethike.org',password:'test',send:async()=> {
-      const e=new Error('secret mail server details'); e.code='EAUTH'; e.responseCode=535; throw e;
-    }
-  });
-  assert.equal(status,'auth_failed');
-});
-
-test('classifies Titan socket connection failure without leaking details', async () => {
-  const status=await sendRegistrationConfirmation(input,{
-    user:'hello@planethike.org',password:'test',send:async()=> {
-      const e=new Error('secret'); e.code='ESOCKET'; throw e;
-    }
-  });
-  assert.equal(status,'connection_failed');
+  await sendMail({ to: 'user@example.invalid', subject: mail.subject, text: mail.text, html: mail.html });
+  assert.equal(delivered.to, 'user@example.invalid');
+  assert.equal(delivered.subject, 'Confirm your City Lead application');
 });

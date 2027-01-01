@@ -21,8 +21,38 @@ function nowIso() {
   return new Date().toISOString();
 }
 
+function tableColumns(db: Database.Database, table: string) {
+  return (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).map((row) => row.name);
+}
+
+function ensureColumn(db: Database.Database, table: string, column: string, ddl: string) {
+  if (!tableColumns(db, table).includes(column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
+  }
+}
+
+function migrateVerification(db: Database.Database) {
+  for (const table of ['preregistrations', 'city_lead_applications'] as const) {
+    ensureColumn(db, table, 'email_verified_at', 'TEXT');
+    ensureColumn(db, table, 'verification_token_hash', 'TEXT');
+    ensureColumn(db, table, 'verification_expires_at', 'TEXT');
+    db.exec(`
+      UPDATE ${table}
+      SET email_verified_at = created_at
+      WHERE email_verified_at IS NULL AND verification_token_hash IS NULL
+    `);
+  }
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS preregistrations_verification_token_idx
+      ON preregistrations (verification_token_hash);
+    CREATE INDEX IF NOT EXISTS city_lead_applications_verification_token_idx
+      ON city_lead_applications (verification_token_hash);
+  `);
+}
+
 function migrate(db: Database.Database) {
   db.exec(SCHEMA_SQL);
+  migrateVerification(db);
   const insert = db.prepare(`
     INSERT OR IGNORE INTO cities (
       slug, name, country_code, country, status, published, created_at, updated_at
