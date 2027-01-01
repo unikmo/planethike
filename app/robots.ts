@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
         '/contact',
         '/sitemap.xml',
       ],
-      disallow: ['/', '/admin', '/host/', '/api/', '/verify'],
+      disallow: ['/', '/admin', '/host/', '/city-leads/manage', '/api/', '/verify'],
     },
     sitemap: 'https://planethike.org/sitemap.xml',
     host: 'https://planethike.org',

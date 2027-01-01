@@ -1,3 +1,4 @@
+import { listPendingBeneficiaries } from '../../lib/beneficiaries';
 import { listAllCities, listPendingDrafts } from '../../lib/cities';
 import {
   countVerifiedCityLeads,
@@ -14,6 +15,7 @@ export const runtime = 'nodejs';
 export default function AdminPage() {
   const cities = listAllCities();
   const drafts = listPendingDrafts();
+  const beneficiaries = listPendingBeneficiaries();
   const preregistrations = listVerifiedPreregistrations();
   const cityLeads = listVerifiedCityLeads();
   return (
@@ -24,6 +26,7 @@ export default function AdminPage() {
       <AdminConsole
         cities={cities}
         drafts={drafts}
+        beneficiaries={beneficiaries}
         verifiedPreregistrationCount={countVerifiedPreregistrations()}
         verifiedCityLeadCount={countVerifiedCityLeads()}
         preregistrations={preregistrations}

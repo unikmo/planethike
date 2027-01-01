@@ -30,6 +30,19 @@ export function sanitizeHttpsUrl(value: unknown, maxLength = 500) {
   }
 }
 
+export function sanitizeWhatsAppUrl(value: unknown, maxLength = 500) {
+  const href = sanitizeHttpsUrl(value, maxLength);
+  if (!href) return '';
+  try {
+    const url = new URL(href);
+    if (url.hostname !== 'wa.me' && url.hostname !== 'chat.whatsapp.com') return '';
+    if (!url.pathname || url.pathname === '/') return '';
+    return url.toString();
+  } catch {
+    return '';
+  }
+}
+
 export function isSafeSlug(slug: string) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 80;
 }

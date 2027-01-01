@@ -7,6 +7,7 @@ export type AdminAlertInput = {
   submittedAt?: Date;
   details: Array<{ label: string; value: string }>;
   actionTaken: string;
+  subject?: string;
 };
 
 export function formatAdminAlertSubject(eventType: string, userName: string, userEmail: string) {
@@ -40,7 +41,9 @@ export function buildAdminAlert(input: AdminAlertInput) {
     }))
     .filter((item) => item.label && item.value);
 
-  const subject = formatAdminAlertSubject(eventType, userName, userEmail);
+  const subject = input.subject
+    ? sanitizeMailField(input.subject, 180)
+    : formatAdminAlertSubject(eventType, userName, userEmail);
   const textLines = [
     `Time: ${timestamp}`,
     `Name: ${userName}`,

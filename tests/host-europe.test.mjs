@@ -35,9 +35,13 @@ test.after(() => {
 test('schema seeds the eight launch cities and required tables', () => {
   const db = getDb();
   const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type='table'`).all().map((row) => row.name);
-  for (const name of ['cities', 'city_drafts', 'host_tokens', 'host_sessions', 'preregistrations', 'city_lead_applications']) {
+  for (const name of ['cities', 'city_drafts', 'host_tokens', 'host_sessions', 'preregistrations', 'city_lead_applications', 'city_beneficiaries']) {
     assert.ok(tables.includes(name), name);
   }
+  const cityColumns = db.prepare(`PRAGMA table_info(cities)`).all().map((row) => row.name);
+  assert.ok(cityColumns.includes('whatsapp_url'));
+  const draftColumns = db.prepare(`PRAGMA table_info(city_drafts)`).all().map((row) => row.name);
+  assert.ok(draftColumns.includes('whatsapp_url'));
   const slugs = db.prepare(`SELECT slug FROM cities ORDER BY slug`).all().map((row) => row.slug);
   assert.deepEqual(slugs, [...SEED_CITIES.map((city) => city.slug)].sort());
   const columns = db.prepare(`PRAGMA table_info(preregistrations)`).all().map((row) => row.name);
@@ -76,15 +80,12 @@ test('host saves stay pending and never publish themselves', () => {
   const before = getPublishedCity('berlin');
   saveHostDraft('berlin', {
     org_name: 'Berlin Walk Crew',
-    host_contact: 'Ask the local crew desk',
+    whatsapp_url: 'https://wa.me/4915112345678',
     meeting_point: 'Brandenburg Gate',
     route_details: 'A 10,000-step loop with step-free options.',
     faq_meeting: 'Meet at the Gate and take the S-Bahn.',
     faq_route: 'About 10,000 steps on paved paths.',
-    faq_shoes: 'Two different shoes.',
     faq_weather: 'Walk goes ahead in light rain.',
-    faq_donations: 'Donate directly to the local partner.',
-    faq_registration: 'Pre-register free and bring water.',
   }, {});
   const pending = getPendingDraft('berlin');
   assert.equal(pending.review_status, 'pending');
@@ -115,20 +116,18 @@ test('admin approval publishes draft text and staged uploads', async () => {
   const staged = await stageCityImage('berlin', 'logo.jpg', jpeg);
   saveHostDraft('berlin', {
     org_name: 'Berlin Walk Crew',
-    host_contact: 'Local desk',
+    whatsapp_url: 'https://chat.whatsapp.com/ExampleInvite',
     meeting_point: 'Brandenburg Gate',
     route_details: 'Published route',
     faq_meeting: 'Meet at the Gate.',
     faq_route: '10,000 steps.',
-    faq_shoes: 'Mismatch required.',
     faq_weather: 'Rain plan published.',
-    faq_donations: 'Donate directly.',
-    faq_registration: 'Bring water.',
   }, { org_logo_staging: staged });
   const draft = getPendingDraft('berlin');
   const published = approveDraft(draft.id);
   assert.equal(published.org_name, 'Berlin Walk Crew');
   assert.equal(published.meeting_point, 'Brandenburg Gate');
+  assert.equal(published.whatsapp_url, 'https://chat.whatsapp.com/ExampleInvite');
   assert.equal(published.org_logo_path, '/uploads/cities/berlin/logo.webp');
   assert.equal(existsSync(path.join(process.cwd(), 'public', 'uploads', 'cities', 'berlin', 'logo.webp')), true);
   assert.equal(getPendingDraft('berlin'), null);
@@ -152,7 +151,7 @@ test('plain text sanitizer strips raw HTML and script handlers', () => {
 test('robots allow-list blocks private routes by default', () => {
   const config = robots();
   const rule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
-  assert.deepEqual(rule.disallow, ['/', '/admin', '/host/', '/api/', '/verify']);
+  assert.deepEqual(rule.disallow, ['/', '/admin', '/host/', '/city-leads/manage', '/api/', '/verify']);
   for (const allowed of ['/$', '/cities', '/cities/', '/city-leads', '/join', '/chaos-fan', '/about', '/faq', '/privacy', '/terms', '/imprint', '/contact', '/sitemap.xml']) {
     assert.ok(rule.allow.includes(allowed), allowed);
   }
@@ -175,6 +174,10 @@ test('private routes send noindex headers and metadata', () => {
   const verifyPage = readFileSync('app/verify/page.tsx', 'utf8');
   assert.match(verifyPage, /index: false/);
   assert.match(nextConfig, /source: '\/verify'/);
+  assert.match(nextConfig, /source: '\/city-leads\/manage'/);
+  const managePage = readFileSync('app/city-leads/manage/page.tsx', 'utf8');
+  assert.match(managePage, /index: false/);
+  assert.doesNotMatch(managePage, /<input/);
 });
 
 test('public legal pages no longer expose the operator mailbox', () => {

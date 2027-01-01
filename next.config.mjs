@@ -31,6 +31,7 @@ const nextConfig = {
       { source: '/admin', headers: noIndexHeaders },
       { source: '/admin/:path*', headers: noIndexHeaders },
       { source: '/host/:path*', headers: noIndexHeaders },
+      { source: '/city-leads/manage', headers: noIndexHeaders },
       { source: '/verify', headers: noIndexHeaders },
       { source: '/verify/:path*', headers: noIndexHeaders },
     ];

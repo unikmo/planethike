@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation';
+import { getCityBeneficiary } from '../../../lib/beneficiaries';
 import { getCity, getPendingDraft } from '../../../lib/cities';
 import { hostSessionFromCookies } from '../../../lib/request-auth';
+import { cityRoster } from '../../../lib/roster';
 import { isSafeSlug } from '../../../lib/sanitize';
+import HostBeneficiary from './HostBeneficiary';
 import HostEditor from './HostEditor';
 import styles from '../host.module.css';
 
@@ -28,19 +31,37 @@ export default async function HostPage({
     return (
       <main className={styles.page}>
         <h1>City Host portal</h1>
-        <p className={styles.lead}>This portal is token-authenticated. Use the magic link issued by PlanetHike Super Admin.</p>
+        <p className={styles.lead}>Use the private magic link issued by PlanetHike Super Admin.</p>
       </main>
     );
   }
   const city = getCity(slug)!;
   const draft = getPendingDraft(slug);
+  const beneficiary = getCityBeneficiary(slug);
+  const roster = cityRoster(slug);
   return (
     <main className={styles.page}>
       <p>CITY HOST · {city.name.toUpperCase()}</p>
       <h1>Edit {city.name}</h1>
-      <p className={styles.lead}>You can edit only this city’s organisation details, route information, photos and FAQ answers. City status, branding and shop links stay with Super Admin.</p>
+      <p className={styles.lead}>WhatsApp, route, local FAQ, photos. Status, branding, and shop stay with Super Admin.</p>
       <section className={styles.card}>
         <HostEditor city={city} draft={draft} />
+      </section>
+      <section className={styles.card}>
+        <h2>Local Cleft Beneficiary</h2>
+        <HostBeneficiary slug={slug} beneficiary={beneficiary} />
+      </section>
+      <section className={styles.card}>
+        <h2>Participant roster</h2>
+        <p className={styles.lead}>First names and roles only. Emails stay private.</p>
+        <p><strong>Total headcount {roster.total_headcount}</strong> · Walk {roster.counts.Walk} · Group {roster.counts.Group} · Volunteer {roster.counts.Volunteer}</p>
+        {roster.participants.length === 0 ? <p>No verified registrants yet.</p> : (
+          <ul className={styles.roster}>
+            {roster.participants.map((row, index) => (
+              <li key={`${row.first_name}-${row.role}-${index}`}>{row.first_name} · {row.role}</li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   );

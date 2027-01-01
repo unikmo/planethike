@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import nodemailer from 'nodemailer';
 
 export type MailMessage = {
@@ -12,7 +13,18 @@ export type MailSender = (message: MailMessage) => Promise<void>;
 
 type MailTransportName = 'smtp' | 'resend' | 'mailgun';
 
+type SmtpTransport = {
+  sendMail: (message: Record<string, unknown>) => Promise<unknown>;
+  close?: () => void;
+};
+
+type SmtpTransportFactory = (options: Record<string, unknown>) => SmtpTransport;
+
 let testSender: MailSender | null = null;
+let smtpTransportFactory: SmtpTransportFactory | null = null;
+let retryDelaysMs = [1000, 3000];
+let sleepFn: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let dkimCache: { domainName: string; keySelector: string; privateKey: string } | null | undefined;
 const pending: Promise<unknown>[] = [];
 
 function env(name: string) {
@@ -29,6 +41,19 @@ function firstEnv(...names: string[]) {
 
 export function setMailSenderForTests(sender: MailSender | null) {
   testSender = sender;
+}
+
+export function setSmtpTransportFactoryForTests(factory: SmtpTransportFactory | null) {
+  smtpTransportFactory = factory;
+}
+
+export function setMailRetryForTests(options: { delaysMs?: number[]; sleep?: (ms: number) => Promise<void> } | null) {
+  retryDelaysMs = options?.delaysMs ?? [1000, 3000];
+  sleepFn = options?.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+}
+
+export function resetDkimCacheForTests() {
+  dkimCache = undefined;
 }
 
 export function mailFrom() {
@@ -64,35 +89,83 @@ export function logMailEvent(event: string, extra: Record<string, string | numbe
 }
 
 function classifyMailError(error: unknown) {
-  const failure = error as { code?: unknown; responseCode?: unknown };
+  const failure = error as { code?: unknown; responseCode?: unknown; message?: unknown };
   const code = typeof failure?.code === 'string' && /^[A-Z0-9_]{2,40}$/.test(failure.code) ? failure.code : 'UNKNOWN';
   const responseCode = typeof failure?.responseCode === 'number' ? failure.responseCode : 0;
-  return { code, responseCode };
+  const message = typeof failure?.message === 'string' ? failure.message : '';
+  return { code, responseCode, message };
 }
 
-async function sendSmtp(message: MailMessage) {
+export function isTransientMailError(error: unknown) {
+  const { code, responseCode, message } = classifyMailError(error);
+  if (['ESOCKET', 'ETIMEDOUT', 'ECONNRESET', 'ECONNECTION', 'ETIMEDOUT', 'ESOCKETTIMEDOUT'].includes(code)) return true;
+  if (responseCode >= 400 && responseCode < 500) return true;
+  const haystack = `${code} ${message}`.toLowerCase();
+  return /wrong version number|tls|ssl|handshake|eproto/.test(haystack);
+}
+
+function loadDkim() {
+  if (dkimCache !== undefined) return dkimCache;
+  const domainName = env('DKIM_DOMAIN');
+  const keySelector = env('DKIM_SELECTOR');
+  const keyPath = env('DKIM_PRIVATE_KEY_PATH');
+  if (!domainName && !keySelector && !keyPath) {
+    dkimCache = null;
+    return dkimCache;
+  }
+  if (!domainName || !keySelector || !keyPath) {
+    logMailEvent('dkim_incomplete');
+    dkimCache = null;
+    return dkimCache;
+  }
+  try {
+    const privateKey = fs.readFileSync(keyPath, 'utf8');
+    if (!privateKey.trim()) throw new Error('empty');
+    dkimCache = { domainName, keySelector, privateKey };
+  } catch {
+    logMailEvent('dkim_key_unreadable');
+    dkimCache = null;
+  }
+  return dkimCache;
+}
+
+function createSmtpTransport() {
+  const smtp = smtpConfig();
+  const dkim = loadDkim();
+  const options: Record<string, unknown> = {
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    pool: false,
+    auth: { user: smtp.user, pass: smtp.password },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
+  };
+  if (dkim) options.dkim = dkim;
+  if (smtpTransportFactory) return smtpTransportFactory(options);
+  return nodemailer.createTransport(options) as unknown as SmtpTransport;
+}
+
+async function sendSmtpOnce(message: MailMessage) {
   const smtp = smtpConfig();
   if (!smtp.user || !smtp.password) {
     logMailEvent('mail_not_configured', { context: 'smtp' });
     throw new Error('mail_not_configured');
   }
-  const transporter = nodemailer.createTransport({
-    host: smtp.host,
-    port: smtp.port,
-    secure: smtp.secure,
-    auth: { user: smtp.user, pass: smtp.password },
-    connectionTimeout: 8000,
-    greetingTimeout: 8000,
-    socketTimeout: 10000,
-  });
-  await transporter.sendMail({
-    from: mailFrom(),
-    to: message.to,
-    subject: message.subject,
-    text: message.text,
-    html: message.html,
-    replyTo: message.replyTo,
-  });
+  const transporter = createSmtpTransport();
+  try {
+    await transporter.sendMail({
+      from: mailFrom(),
+      to: message.to,
+      subject: message.subject,
+      text: message.text,
+      html: message.html,
+      replyTo: message.replyTo,
+    });
+  } finally {
+    transporter.close?.();
+  }
 }
 
 async function sendResend(message: MailMessage) {
@@ -152,15 +225,31 @@ async function sendMailgun(message: MailMessage) {
   }
 }
 
+async function sendWithRetry(sendOnce: () => Promise<void>) {
+  const attempts = retryDelaysMs.length + 1;
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      await sendOnce();
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt >= attempts || !isTransientMailError(error)) throw error;
+      await sleepFn(retryDelaysMs[attempt - 1] ?? 0);
+    }
+  }
+  throw lastError;
+}
+
 export async function sendMail(message: MailMessage) {
   if (testSender) {
     await testSender(message);
     return;
   }
   const transport = mailTransportName();
-  if (transport === 'resend') return sendResend(message);
-  if (transport === 'mailgun') return sendMailgun(message);
-  return sendSmtp(message);
+  if (transport === 'resend') return sendWithRetry(() => sendResend(message));
+  if (transport === 'mailgun') return sendWithRetry(() => sendMailgun(message));
+  return sendWithRetry(() => sendSmtpOnce(message));
 }
 
 export function sendMailInBackground(message: MailMessage, context: string) {
@@ -200,3 +289,5 @@ export function sanitizeMailField(value: unknown, maxLength = 200) {
     .trim()
     .slice(0, maxLength);
 }
+
+loadDkim();

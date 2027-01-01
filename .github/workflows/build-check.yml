@@ -29,7 +29,7 @@ jobs:
       - name: Volunteer privacy tests
         run: node --experimental-strip-types --test tests/volunteer-privacy.test.mjs
       - name: Host Europe unit tests
-        run: node --import tsx --test tests/host-europe.test.mjs tests/registration-email.test.mjs tests/email-standard.test.mjs
+        run: node --import tsx --test tests/host-europe.test.mjs tests/registration-email.test.mjs tests/email-standard.test.mjs tests/city-host.test.mjs tests/mail-retry.test.mjs
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Build

@@ -25,6 +25,9 @@ SMTP_PASSWORD=...
 MAIL_FROM=PlanetHike <noreply@planethike.org>
 CONTACT_TO_EMAIL=...
 NEXT_PUBLIC_GA_MEASUREMENT_ID=
+DKIM_DOMAIN=planethike.org
+DKIM_SELECTOR=ph2027
+DKIM_PRIVATE_KEY_PATH=/home/USER/planethike-data/dkim/ph2027.private
 ```
 
 `ADMIN_USER` and `ADMIN_PASSWORD` must be set. `/admin` fails closed if either is missing.
@@ -36,7 +39,21 @@ Optional mail transports: set `MAIL_TRANSPORT=resend` with `RESEND_API_KEY`, or 
 Align authentication with the Host Europe mailbox that sends as `MAIL_FROM`:
 
 1. SPF: in the `planethike.org` DNS zone, keep a single SPF TXT record and `include` the Host Europe mail server mechanism shown in cPanel (typically the host from Email Deliverability / Mail Client Configuration). Do not add a second SPF record.
-2. DKIM: in cPanel, open **Email Deliverability** for `planethike.org`, enable DKIM, and publish the DKIM TXT record it shows.
+2. DKIM: generate a 2048-bit RSA key on the VPS and publish the public key. Recommended selector: `ph2027`.
+
+```
+mkdir -p /home/USER/planethike-data/dkim
+chmod 750 /home/USER/planethike-data/dkim
+openssl genrsa -out /home/USER/planethike-data/dkim/ph2027.private 2048
+chmod 640 /home/USER/planethike-data/dkim/ph2027.private
+openssl rsa -in /home/USER/planethike-data/dkim/ph2027.private -pubout -outform PEM
+```
+
+Publish DNS `TXT ph2027._domainkey.planethike.org` as `v=DKIM1; k=rsa; p=...` using the base64 body of the public key with PEM headers, footers, and line breaks removed.
+
+Set `DKIM_DOMAIN=planethike.org`, `DKIM_SELECTOR=ph2027`, and `DKIM_PRIVATE_KEY_PATH` to the private key path. The Node process reads the key at startup. If the file is unreadable, mail still sends unsigned and a structured log line is written.
+
+cPanel Email Deliverability DKIM can stay enabled for mailbox clients. Application SMTP signing uses the `ph2027` selector above.
 3. Confirm the visible From domain is `planethike.org` so SPF, DKIM, and DMARC align with `noreply@planethike.org`.
 
 ## First start

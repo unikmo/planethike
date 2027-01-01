@@ -24,6 +24,15 @@ type Draft = {
   submitted_at: string;
 };
 
+type Beneficiary = {
+  city_slug: string;
+  city_name: string;
+  org_name: string;
+  website_url: string;
+  donation_url: string;
+  submitted_at: string;
+};
+
 type VerifiedPreregistration = {
   id: number;
   first_name: string;
@@ -47,6 +56,7 @@ type VerifiedCityLead = {
 export default function AdminConsole({
   cities,
   drafts,
+  beneficiaries,
   verifiedPreregistrationCount,
   verifiedCityLeadCount,
   preregistrations,
@@ -54,6 +64,7 @@ export default function AdminConsole({
 }: {
   cities: City[];
   drafts: Draft[];
+  beneficiaries: Beneficiary[];
   verifiedPreregistrationCount: number;
   verifiedCityLeadCount: number;
   preregistrations: VerifiedPreregistration[];
@@ -130,6 +141,16 @@ export default function AdminConsole({
     }
   }
 
+  async function reviewBeneficiary(slug: string, action: 'verify' | 'reject') {
+    try {
+      await send(`/api/admin/beneficiaries/${slug}/${action}`, 'POST', action === 'reject' ? { note: 'Rejected by admin' } : undefined);
+      setMessage(`Beneficiary ${action === 'verify' ? 'verified and locked' : 'rejected'}.`);
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not review beneficiary.');
+    }
+  }
+
   return (
     <div className={styles.grid}>
       {error && <p className={styles.error} role="alert">{error}</p>}
@@ -189,6 +210,21 @@ export default function AdminConsole({
             <div className={styles.actions}>
               <button type="button" onClick={() => review(draft.id, 'approve')}>Approve and publish</button>
               <button type="button" className={styles.secondary} onClick={() => review(draft.id, 'reject')}>Reject</button>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className={styles.card}>
+        <h2>Pending beneficiaries</h2>
+        {beneficiaries.length === 0 ? <p>No pending beneficiaries.</p> : beneficiaries.map((row) => (
+          <article className={styles.city} key={row.city_slug}>
+            <strong>{row.city_name}</strong> · {row.submitted_at}
+            <p>{row.org_name}</p>
+            <p className={styles.muted}>{row.website_url} · {row.donation_url}</p>
+            <div className={styles.actions}>
+              <button type="button" onClick={() => reviewBeneficiary(row.city_slug, 'verify')}>Verify and lock</button>
+              <button type="button" className={styles.secondary} onClick={() => reviewBeneficiary(row.city_slug, 'reject')}>Reject</button>
             </div>
           </article>
         ))}
