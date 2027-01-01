@@ -45,6 +45,23 @@ export default function CityLeadsPage() {
         </div>
       </section>
 
+      <section className={`${styles.container} ${styles.feature}`} aria-labelledby="city-leads-feature">
+        <div className={styles.featureCopy}>
+          <h2 id="city-leads-feature">See how your organization will be featured</h2>
+          <p>Co-host partners get their own city page, with their name, logo and contact promoted as the local co-host.</p>
+          <a className={styles.featureCta} href="/city-leads/example">
+            View the sample partner page <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        </div>
+        <a className={styles.preview} href="/city-leads/example" aria-label="Open the sample Douala partner page">
+          <span className={styles.previewBadge}>Confirmed — 17 Oct 2027</span>
+          <strong>Douala</strong>
+          <span className={styles.previewHost}>PlanetHike Douala 2027 — Organized by Wakapipo</span>
+          <img className={styles.previewLogo} src="/visuals/sample/wakapipo-logo.svg" alt="" />
+          <img className={styles.previewPhoto} src="/visuals/sample/douala-bonanjo.webp" alt="" />
+        </a>
+      </section>
+
       <section className={`${styles.container} ${styles.details}`} aria-label="What hosts and PlanetHike do">
         <article>
           <h2>What you do</h2>

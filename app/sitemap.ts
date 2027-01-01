@@ -44,9 +44,11 @@ const guides = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const cities = listPublishedCities().map((city) => `/cities/${city.slug}`);
-  return [...core, ...guides, ...cities].map((path) => ({
-    url: `https://planethike.org${path}`,
-    changeFrequency: path.startsWith('/guides/') ? 'monthly' : 'weekly',
-    priority: path === '' ? 1 : path.startsWith('/cities/') ? 0.9 : path === '/guides' ? 0.8 : path.startsWith('/guides/') ? 0.7 : 0.85,
-  }));
+  return [...core, ...guides, ...cities]
+    .filter((path) => path !== '/city-leads/example')
+    .map((path) => ({
+      url: `https://planethike.org${path}`,
+      changeFrequency: path.startsWith('/guides/') ? 'monthly' : 'weekly',
+      priority: path === '' ? 1 : path.startsWith('/cities/') ? 0.9 : path === '/guides' ? 0.8 : path.startsWith('/guides/') ? 0.7 : 0.85,
+    }));
 }

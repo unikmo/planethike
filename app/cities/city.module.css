@@ -16,3 +16,15 @@
 .featuredList a { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 10px; background: #111; color: #fff; min-height: 88px; }
 .featuredList span { color: #d7ff2f; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .list a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.formNote { margin: 0 0 16px; padding: 12px 14px; background: #fff; border: 1px solid rgba(17,17,17,.16); border-radius: 10px; font-weight: 700; }
+.sampleBanner { background: #111; color: #fffdf8; }
+.sampleBannerInner { width: min(980px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 24px; }
+.sampleBannerKicker { margin: 0 0 8px; color: #d7ff2f; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.sampleBannerText { margin: 0; max-width: 62ch; font-size: 18px; line-height: 1.4; font-weight: 700; }
+.sampleBannerActions { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-top: 16px; }
+.sampleBannerCta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #d7ff2f; color: #111; font-size: 13px; font-weight: 800; }
+.sampleBannerLink { color: #fffdf8; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.sampleBanner a:focus-visible { outline: 3px solid #d7ff2f; outline-offset: 3px; }
+@media (max-width: 560px) {
+  .sampleBannerText { font-size: 16px; }
+}
