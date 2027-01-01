@@ -112,13 +112,13 @@ try {
     await join.locator('input[name="merchandise_interest"]').check();
     await join.locator('input[name="privacy_accepted"]').check();
     await join.getByRole('button', { name: /Count me in — free/i }).click();
-    await page.getByText('YOU’RE IN.', { exact: true }).waitFor();
+    await page.getByText('Check your email', { exact: true }).waitFor();
     assert.equal(recorded.country_code, 'DE');
     assert.equal(recorded.city, 'Berlin');
     assert.equal(recorded.merchandise_interest, 'on');
     assert.equal(recorded.marketing_consent, undefined);
     assert.equal(recorded.privacy_accepted, 'on');
-    await page.getByText(/first to hear when Chaos Fan Edition 001/i).waitFor();
+    await page.getByText(/Fan sale alert stays on after you confirm/i).waitFor();
   });
   await check('shop: only Chaos Fan Edition 001 is marketed; no checkout or bundle catalogue', async () => {
     const shop = await desktop.context.newPage();

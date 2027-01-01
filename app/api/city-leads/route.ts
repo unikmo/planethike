@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { countryByCode } from '../../locations';
+import { queueAdminAlert } from '../../../lib/admin-alerts';
 import { getDb, utcNow } from '../../../lib/db';
+import {
+  createVerificationSecret,
+  queueVerificationEmail,
+  refreshCityLeadVerification,
+} from '../../../lib/email-verification';
 import { sanitizePlainText } from '../../../lib/sanitize';
 
 export const runtime = 'nodejs';
@@ -52,27 +58,60 @@ export async function POST(request: NextRequest) {
     }
 
     const now = utcNow();
+    const secret = createVerificationSecret();
     try {
       getDb().prepare(`
         INSERT INTO city_lead_applications (
           first_name, last_name, email, country_code, country, city, role_context, local_network, crew_status,
           organizing_experience, motivation, route_permit_ack, safety_accessibility_ack, privacy_accepted_at,
-          marketing_consent, marketing_consent_at, source, status, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?, ?, 'planethike.org', 'new', ?, ?)
+          marketing_consent, marketing_consent_at, source, status, email_verified_at, verification_token_hash,
+          verification_expires_at, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?, ?, 'planethike.org', 'new', NULL, ?, ?, ?, ?)
       `).run(
         firstName, lastName, email, country.code, country.name, city, currentRole, localNetwork, crewStatus,
-        organizingExperience, motivation, now, marketingConsent ? 1 : 0, marketingConsent ? now : null, now, now,
+        organizingExperience, motivation, now, marketingConsent ? 1 : 0, marketingConsent ? now : null,
+        secret.hash, secret.expiresAt, now, now,
       );
     } catch (error) {
       const code = (error as { code?: string }).code;
       if (code === 'SQLITE_CONSTRAINT_UNIQUE') {
-        return NextResponse.json({ ok: true, already_applied: true });
+        const refreshed = refreshCityLeadVerification(email, city);
+        if (refreshed) {
+          queueVerificationEmail({
+            to: refreshed.email,
+            firstName: refreshed.first_name,
+            rawToken: refreshed.rawToken,
+            kind: 'city_lead',
+          });
+        }
+        return NextResponse.json({ ok: true });
       }
       console.error('City Lead application save error');
       return NextResponse.json({ error: 'We could not save your application. Please try again.' }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true, application_status: 'new' });
+    queueVerificationEmail({
+      to: email,
+      firstName,
+      rawToken: secret.raw,
+      kind: 'city_lead',
+    });
+    queueAdminAlert({
+      eventType: 'City Lead application',
+      userName: `${firstName} ${lastName}`.trim(),
+      userEmail: email,
+      details: [
+        { label: 'City', value: city },
+        { label: 'Country', value: country.name },
+        { label: 'Role', value: currentRole },
+        { label: 'Network', value: localNetwork },
+        { label: 'Crew', value: crewStatus },
+        { label: 'Experience', value: organizingExperience },
+        { label: 'Motivation', value: motivation },
+      ],
+      actionTaken: 'Saved as unverified; verification email sent',
+    });
+    return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
   }

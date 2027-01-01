@@ -44,8 +44,8 @@ export default function CityLeadApplicationForm() {
   if (status === 'success') {
     return (
       <div className={`${styles.success} ${styles.cityLeadSuccess}`} role="status">
-        <h2>Application received.</h2>
-        <p>Thanks for raising your hand. We’ll review your application and contact you about the next step for your city.</p>
+        <h2>Check your email</h2>
+        <p>Open the confirmation link within 48 hours.</p>
       </div>
     );
   }

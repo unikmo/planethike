@@ -42,6 +42,11 @@ test('schema seeds the eight launch cities and required tables', () => {
   assert.deepEqual(slugs, [...SEED_CITIES.map((city) => city.slug)].sort());
   const columns = db.prepare(`PRAGMA table_info(preregistrations)`).all().map((row) => row.name);
   assert.ok(columns.includes('city_slug'));
+  assert.ok(columns.includes('email_verified_at'));
+  assert.ok(columns.includes('verification_token_hash'));
+  assert.ok(columns.includes('verification_expires_at'));
+  const leadColumns = db.prepare(`PRAGMA table_info(city_lead_applications)`).all().map((row) => row.name);
+  assert.ok(leadColumns.includes('email_verified_at'));
 });
 
 test('admin can create a city and flip confirmed status', () => {
@@ -147,7 +152,7 @@ test('plain text sanitizer strips raw HTML and script handlers', () => {
 test('robots allow-list blocks private routes by default', () => {
   const config = robots();
   const rule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
-  assert.deepEqual(rule.disallow, ['/', '/admin', '/host/', '/api/']);
+  assert.deepEqual(rule.disallow, ['/', '/admin', '/host/', '/api/', '/verify']);
   for (const allowed of ['/$', '/cities', '/cities/', '/city-leads', '/join', '/chaos-fan', '/about', '/faq', '/privacy', '/terms', '/imprint', '/contact', '/sitemap.xml']) {
     assert.ok(rule.allow.includes(allowed), allowed);
   }
@@ -167,6 +172,9 @@ test('private routes send noindex headers and metadata', () => {
   assert.match(htaccess, /R=301/);
   assert.match(adminLayout, /index: false/);
   assert.match(hostLayout, /follow: false/);
+  const verifyPage = readFileSync('app/verify/page.tsx', 'utf8');
+  assert.match(verifyPage, /index: false/);
+  assert.match(nextConfig, /source: '\/verify'/);
 });
 
 test('public legal pages no longer expose the operator mailbox', () => {

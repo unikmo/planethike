@@ -3,10 +3,15 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'app/registration-email.ts'
+      - 'lib/mail.ts'
+      - 'lib/email-verification.ts'
+      - 'lib/admin-alerts.ts'
       - 'app/api/preregister/route.ts'
+      - 'app/api/verify/route.ts'
+      - 'app/verify/page.tsx'
       - 'app/PreregisterForm.tsx'
       - 'tests/registration-email.test.mjs'
+      - 'tests/email-standard.test.mjs'
       - 'scripts/production-regression.mjs'
       - '.github/workflows/registration-release-qa.yml'
       - 'package.json'
@@ -29,7 +34,7 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - name: Registration email unit tests
-        run: node --experimental-strip-types --test tests/registration-email.test.mjs
+        run: node --import tsx --test tests/registration-email.test.mjs tests/email-standard.test.mjs
       - name: Production build and TypeScript
         run: npm run build
       - name: Production dependency security audit
