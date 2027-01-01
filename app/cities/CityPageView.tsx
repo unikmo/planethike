@@ -21,6 +21,7 @@ export type CityPageContent = {
   cleftPartnerName: string | null;
   cleftDonationUrl: string | null;
   photos: string[];
+  photoAlts?: string[];
   faq: CityPageFaqItem[];
 };
 
@@ -29,13 +30,16 @@ export default function CityPageView({
   banner,
   formPreview = false,
   formNote,
+  variant = 'live',
 }: {
   city: CityPageContent;
   banner?: ReactNode;
   formPreview?: boolean;
   formNote?: string;
+  variant?: 'live' | 'sample';
 }) {
-  const showHostBlock = Boolean(city.orgName);
+  const sample = variant === 'sample';
+  const showHostBlock = Boolean(city.orgName) && !sample;
 
   return (
     <main className={styles.page}>
@@ -52,9 +56,31 @@ export default function CityPageView({
       </header>
       {banner}
       <div className={styles.wrap}>
-        <span className={styles.badge}>{city.statusLabel}</span>
-        <h1>{city.name}</h1>
-        <p className={styles.lead}>The Chaos Walk · Sunday, 17 October 2027 · 10,000 steps · free pre-registration.</p>
+        {sample ? (
+          <div className={styles.sampleHero}>
+            <div className={styles.sampleHeroCopy}>
+              <span className={styles.badge}>CONFIRMED · SUN, 17 OCT 2027</span>
+              <h1>{city.name}</h1>
+              <p className={styles.sampleSubline}>The Chaos Walk · 10,000 steps · Free entry</p>
+            </div>
+            {city.orgName && (
+              <aside className={styles.cohostCard}>
+                <p className={styles.cohostLabel}>LOCAL CO-HOST</p>
+                {city.orgLogoPath && (
+                  <img className={styles.cohostLogo} src={city.orgLogoPath} alt="Co-host logo" />
+                )}
+                <p className={styles.cohostName}>Organized by Wakapipo</p>
+                <p className={styles.cohostContact}>Local WhatsApp community contact</p>
+              </aside>
+            )}
+          </div>
+        ) : (
+          <>
+            <span className={styles.badge}>{city.statusLabel}</span>
+            <h1>{city.name}</h1>
+            <p className={styles.lead}>The Chaos Walk · Sunday, 17 October 2027 · 10,000 steps · free pre-registration.</p>
+          </>
+        )}
 
         {showHostBlock && (
           <section className={styles.block}>
@@ -71,17 +97,23 @@ export default function CityPageView({
         </section>
 
         <section className={styles.block}>
-          <h2>Local Cleft Awareness Partner</h2>
+          <h2>{sample ? 'Beneficiary' : 'Local Cleft Awareness Partner'}</h2>
           {city.cleftPartnerName ? (
             <>
               <p>{city.cleftPartnerName}</p>
               {city.cleftDonationUrl && (
-                <p>
-                  Donate directly to the local organisation:{' '}
-                  <a href={city.cleftDonationUrl} rel="noopener noreferrer">{city.cleftDonationUrl}</a>
-                </p>
+                sample ? (
+                  <p>
+                    <a href={city.cleftDonationUrl} rel="noopener noreferrer">Donate</a>
+                  </p>
+                ) : (
+                  <p>
+                    Donate directly to the local organisation:{' '}
+                    <a href={city.cleftDonationUrl} rel="noopener noreferrer">{city.cleftDonationUrl}</a>
+                  </p>
+                )
               )}
-              <p>PlanetHike never collects participant donations.</p>
+              <p>{sample ? 'PlanetHike never collects donations.' : 'PlanetHike never collects participant donations.'}</p>
             </>
           ) : (
             <p>A local cleft awareness partner will be named when this city is ready. PlanetHike never collects participant donations.</p>
@@ -92,7 +124,13 @@ export default function CityPageView({
           <section className={styles.block}>
             <h2>City photos</h2>
             <div className={styles.photos}>
-              {city.photos.map((src) => <img key={src} src={src} alt={`${city.name} Chaos Walk`} />)}
+              {city.photos.map((src, index) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt={city.photoAlts?.[index] || `${city.name} Chaos Walk`}
+                />
+              ))}
             </div>
           </section>
         )}
@@ -110,7 +148,7 @@ export default function CityPageView({
         )}
 
         <section className={styles.block}>
-          <h2>Pre-register free for {city.name}</h2>
+          <h2>{sample ? 'Example sign-up' : `Pre-register free for ${city.name}`}</h2>
           {formNote && <p className={styles.formNote}>{formNote}</p>}
           <PreregisterForm
             lockedCity={{ slug: city.slug, name: city.name, countryCode: city.countryCode }}
