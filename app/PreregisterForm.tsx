@@ -14,8 +14,10 @@ function citySearchKey(value: string) {
 
 export default function PreregisterForm({
   lockedCity,
+  preview = false,
 }: {
   lockedCity?: { slug: string; name: string; countryCode: string };
+  preview?: boolean;
 } = {}) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -44,13 +46,14 @@ export default function PreregisterForm({
     : matchingCities;
 
   function markStarted() {
-    if (started.current) return;
+    if (preview || started.current) return;
     started.current = true;
     trackEvent('preregister_start');
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (preview) return;
     const formElement = event.currentTarget;
     setStatus('loading');
     setMessage('');
@@ -112,7 +115,8 @@ export default function PreregisterForm({
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} onFocusCapture={markStarted}>
+    <form className={styles.form} onSubmit={submit} onFocusCapture={markStarted} data-preview={preview ? 'true' : undefined}>
+      <fieldset className={styles.previewFields} disabled={preview}>
       <div className={styles.row}>
         <label>
           <span>First name</span>
@@ -234,7 +238,7 @@ export default function PreregisterForm({
 
       <input className={styles.honeypot} name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
-      <button className={styles.submit} type="submit" disabled={status === 'loading'}>
+      <button className={styles.submit} type="submit" disabled={preview || status === 'loading'}>
         {status === 'loading' ? 'Registering…' : 'Count me in — free'}
         {status !== 'loading' && <ArrowRight size={18} />}
       </button>
@@ -243,6 +247,7 @@ export default function PreregisterForm({
         No purchase needed. This is not a ticket. We’ll email local details when confirmed.
       </p>
       {status === 'error' && <p className={styles.error} role="alert">{message}</p>}
+      </fieldset>
     </form>
   );
 }

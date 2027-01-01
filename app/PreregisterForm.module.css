@@ -6,6 +6,23 @@
   text-align: left;
 }
 
+.previewFields {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.form[data-preview='true'] {
+  opacity: .78;
+}
+
+.form[data-preview='true'] .submit:disabled {
+  cursor: not-allowed;
+}
+
 .row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
